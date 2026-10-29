@@ -1,0 +1,21 @@
+Use case: precise-object-edit
+Asset type: revised high-fidelity StepTrace desktop web UI mockup for a course proposal.
+Input images: Image 1 is the edit target, the existing StepTrace mockup.
+Primary request: Update the workflow to real-time Python translation while learners write pseudocode, followed by a final attribution check explicitly initiated using the corner button. The screenshot shows the interface AFTER the learner has completed that attribution check and is hovering over an attributed expression.
+
+Change ONLY these three UI details:
+1. Change the blue button at the TOP RIGHT from "Generate & test" to the exact text "Check attribution". Keep its position, visual style and size, allowing a slight width adjustment only if needed for the new label.
+2. In the Generated Python panel header, keep the "Python 3" badge, and replace the "Read only" badge with a compact "Live translation" status badge. Use a small green dot and a very pale green badge background. Keep it within the existing panel header.
+3. Replace the small helper sentence at the bottom of the interface with the exact text "Python updates as you type. Use Check attribution when ready."
+
+Preserve EVERYTHING ELSE from Image 1: the landscape dimensions and framing, app name and icon, task title and description, neutral light palette, typography, editor positions and gutters, exact four pseudocode steps, exact seven Python lines and their indentation, all spacing, current test results, attribution counts, amber Needs revision status, model-added warning, and all the highlighted hover behavior. No redesign and no additional panels.
+
+Crucial invariants:
+- Pseudocode stays on the LEFT and Generated Python stays on the RIGHT.
+- The exact expression "total += number" on Python line 5 is hovered by the mouse arrow and highlighted pale blue.
+- ONLY "add it to total" within pseudocode step 3 is highlighted pale blue, matching the code highlight; "If the number is even," remains unhighlighted.
+- Preserve the thin blue linking curve and endpoint dots between the two highlighted spans.
+- Preserve the hover tooltip "From step 3" / "add it to total".
+- Keep the print("Total:", total) statement on line 6 in amber with its "Model added" badge.
+- Keep "5 / 5 passed", "5 of 6 statements linked", "4 of 4 steps linked", "Needs revision", "1 model-added statement", and "Console output has no matching pseudocode step." exactly as they are.
+- All requested replacement text must be rendered exactly and legibly. No watermark or extra interface elements.

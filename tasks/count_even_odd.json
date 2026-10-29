@@ -1,0 +1,113 @@
+{
+  "id": "count_even_odd",
+  "title": "Count even and odd numbers",
+  "description": "Return the counts of even and odd integers in a list, as a pair (even_count, odd_count).",
+  "function_name": "count_even_odd",
+  "signature": "count_even_odd(numbers)",
+  "examples": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "expected": [
+        2,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          2,
+          4,
+          6
+        ]
+      ],
+      "expected": [
+        3,
+        0
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "expected": [
+        2,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          2,
+          4,
+          6
+        ]
+      ],
+      "expected": [
+        3,
+        0
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          3
+        ]
+      ],
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "args": [
+        [
+          0,
+          -1,
+          -2
+        ]
+      ],
+      "expected": [
+        2,
+        1
+      ]
+    }
+  ],
+  "reference_pseudocode": [
+    "set even_count to 0",
+    "set odd_count to 0",
+    "for each number in the list",
+    "    if the number is even, add 1 to even_count",
+    "    otherwise, add 1 to odd_count",
+    "return even_count and odd_count"
+  ],
+  "reference_solution": "def count_even_odd(numbers):\n    even_count = 0\n    odd_count = 0\n    for n in numbers:\n        if n % 2 == 0:\n            even_count += 1\n        else:\n            odd_count += 1\n    return (even_count, odd_count)\n",
+  "omission_hooks": {
+    "branch": "otherwise, add 1 to odd_count",
+    "edge_case": null,
+    "initialization": "set odd_count to 0"
+  }
+}

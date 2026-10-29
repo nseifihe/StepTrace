@@ -1,0 +1,52 @@
+[
+  {
+    "id": "count_even_odd",
+    "title": "Count even and odd numbers",
+    "file": "count_even_odd.json"
+  },
+  {
+    "id": "sum_positive",
+    "title": "Sum the positive numbers",
+    "file": "sum_positive.json"
+  },
+  {
+    "id": "find_max",
+    "title": "Find the largest number",
+    "file": "find_max.json"
+  },
+  {
+    "id": "count_vowels",
+    "title": "Count the vowels",
+    "file": "count_vowels.json"
+  },
+  {
+    "id": "is_palindrome",
+    "title": "Check for a palindrome",
+    "file": "is_palindrome.json"
+  },
+  {
+    "id": "fizzbuzz_list",
+    "title": "FizzBuzz list",
+    "file": "fizzbuzz_list.json"
+  },
+  {
+    "id": "grade_letter",
+    "title": "Convert a score to a letter grade",
+    "file": "grade_letter.json"
+  },
+  {
+    "id": "count_words",
+    "title": "Count word frequencies",
+    "file": "count_words.json"
+  },
+  {
+    "id": "remove_duplicates",
+    "title": "Remove duplicates, keep order",
+    "file": "remove_duplicates.json"
+  },
+  {
+    "id": "average_above",
+    "title": "Average of numbers above a threshold",
+    "file": "average_above.json"
+  }
+]

@@ -1,0 +1,72 @@
+{
+  "id": "is_palindrome",
+  "title": "Check for a palindrome",
+  "description": "Return True if the text reads the same forwards and backwards, ignoring case and spaces. Otherwise return False.",
+  "function_name": "is_palindrome",
+  "signature": "is_palindrome(text)",
+  "examples": [
+    {
+      "args": [
+        "racecar"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "hello"
+      ],
+      "expected": false
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        "racecar"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "hello"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "Race car"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        ""
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "Ab ba"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "abc bb"
+      ],
+      "expected": false
+    }
+  ],
+  "reference_pseudocode": [
+    "remove all spaces from the text",
+    "convert the text to lowercase",
+    "reverse the text",
+    "if the reversed text equals the cleaned text, return True",
+    "otherwise return False"
+  ],
+  "reference_solution": "def is_palindrome(text):\n    cleaned = text.replace(' ', '')\n    cleaned = cleaned.lower()\n    reversed_text = cleaned[::-1]\n    if reversed_text == cleaned:\n        return True\n    return False\n",
+  "omission_hooks": {
+    "branch": "otherwise return False",
+    "edge_case": "convert the text to lowercase",
+    "initialization": "remove all spaces from the text"
+  }
+}

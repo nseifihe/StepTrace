@@ -1,0 +1,66 @@
+{
+  "id": "count_vowels",
+  "title": "Count the vowels",
+  "description": "Return how many vowels (a, e, i, o, u) appear in the text. Count both uppercase and lowercase letters.",
+  "function_name": "count_vowels",
+  "signature": "count_vowels(text)",
+  "examples": [
+    {
+      "args": [
+        "hello"
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        "XYZ"
+      ],
+      "expected": 0
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        "hello"
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        "XYZ"
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        "AEIOU"
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        ""
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        "Programming is fun"
+      ],
+      "expected": 5
+    }
+  ],
+  "reference_pseudocode": [
+    "set count to 0",
+    "for each character in the text",
+    "    convert the character to lowercase",
+    "    if the character is one of a, e, i, o, u, add 1 to count",
+    "return count"
+  ],
+  "reference_solution": "def count_vowels(text):\n    count = 0\n    for ch in text:\n        ch = ch.lower()\n        if ch in 'aeiou':\n            count += 1\n    return count\n",
+  "omission_hooks": {
+    "branch": "if the character is one of a, e, i, o, u",
+    "edge_case": "convert the character to lowercase",
+    "initialization": "set count to 0"
+  }
+}

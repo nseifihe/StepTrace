@@ -1,0 +1,78 @@
+{
+  "id": "grade_letter",
+  "title": "Convert a score to a letter grade",
+  "description": "Return the letter grade for a score from 0 to 100: 'A' for 90 and above, 'B' for 80 to 89, 'C' for 70 to 79, 'D' for 60 to 69, and 'F' below 60.",
+  "function_name": "grade_letter",
+  "signature": "grade_letter(score)",
+  "examples": [
+    {
+      "args": [
+        95
+      ],
+      "expected": "A"
+    },
+    {
+      "args": [
+        72
+      ],
+      "expected": "C"
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        95
+      ],
+      "expected": "A"
+    },
+    {
+      "args": [
+        72
+      ],
+      "expected": "C"
+    },
+    {
+      "args": [
+        90
+      ],
+      "expected": "A"
+    },
+    {
+      "args": [
+        89
+      ],
+      "expected": "B"
+    },
+    {
+      "args": [
+        60
+      ],
+      "expected": "D"
+    },
+    {
+      "args": [
+        59
+      ],
+      "expected": "F"
+    },
+    {
+      "args": [
+        0
+      ],
+      "expected": "F"
+    }
+  ],
+  "reference_pseudocode": [
+    "if the score is 90 or more, return 'A'",
+    "if the score is 80 or more, return 'B'",
+    "if the score is 70 or more, return 'C'",
+    "if the score is 60 or more, return 'D'",
+    "otherwise return 'F'"
+  ],
+  "reference_solution": "def grade_letter(score):\n    if score >= 90:\n        return 'A'\n    if score >= 80:\n        return 'B'\n    if score >= 70:\n        return 'C'\n    if score >= 60:\n        return 'D'\n    return 'F'\n",
+  "omission_hooks": {
+    "branch": "if the score is 60 or more, return 'D'",
+    "edge_case": "otherwise return 'F'",
+    "initialization": null
+  }
+}

@@ -1,0 +1,56 @@
+Use case: precise-object-edit
+Asset type: revised StepTrace UI mockup for the course proposal.
+Input images: Image 1 is the existing StepTrace mockup and is the edit target.
+Primary request: Replace the unnecessary print-statement example with a REQUIRED missing algorithm branch. The task asks for counts of both even and odd numbers. The learner writes steps to initialize and return both counters but only describes the even-number case. The model supplies an else branch to increment the odd count, which is essential for correctness yet absent from the learner's pseudocode.
+
+Preserve the existing screenshot's landscape dimensions, neutral light interface, StepTrace name and icon, panel geometry, font family, line-number gutters, blue source-span hover, amber omission styling, green passing tests, and overall arrangement.
+Keep the exact top-right button "Attribute and test", the "Live translation" badge, "Python 3", "Your pseudocode" on the LEFT, "Generated Python" on the RIGHT, "Editable", and the bottom helper sentence "Python updates as you type. Select Attribute and test when ready."
+
+Replace task content:
+Task title: "Count even and odd numbers"
+Task description: "Return the counts of even and odd integers in a list."
+Fit both within the existing task row using sensible spacing, allowing the title and description to sit on two short lines if needed; the corner button stays at the top right.
+
+LEFT editor, exactly four pseudocode steps with line numbers in the gutter:
+1  Set even_count and odd_count to 0.
+2  For each number in the list:
+3      If number is even, increase even_count.
+4  Return both counts.
+Do NOT add a pseudocode else case or any step for incrementing odd_count: that omission is the point.
+
+RIGHT editor, exactly the following nine Python lines, with correct Python indentation and syntax highlighting. Adjust row spacing slightly to fit nine lines without shrinking text excessively:
+1  def count_parity(numbers):
+2      even_count = 0
+3      odd_count = 0
+4      for number in numbers:
+5          if number % 2 == 0:
+6              even_count += 1
+7          else:
+8              odd_count += 1
+9      return even_count, odd_count
+
+Blue hover interaction:
+- The mouse pointer is over the exact expression "even_count += 1" on Python line 6. Highlight that expression pale blue.
+- Highlight ONLY the text span "increase even_count" within pseudocode step 3 using the matching pale blue and underline. The phrase "If number is even," stays unhighlighted.
+- Connect these two highlights with the same thin blue curve and endpoint dots, routed without covering text.
+- The compact tooltip below the code reads "From step 3" and beneath it "increase even_count". Keep the tooltip legible, within the right panel, and clear of the code and results.
+
+Amber model-added branch:
+- Python lines 7 AND 8, "else:" and "odd_count += 1", share a pale amber block background and amber gutter marker.
+- Add one small "Model added" badge at the right edge of this two-line amber block.
+- No corresponding pseudocode span is amber because the learner omitted this behavior.
+- Do NOT mark odd_count initialization, the return, or function signature amber: those are explicitly covered by existing pseudocode/task scaffolding.
+- Remove the old print statement completely.
+
+Results strip:
+"Tests" still shows the green check and "5 / 5 passed".
+"Attribution" now reads "6 of 7 statements linked" and "4 of 4 steps linked".
+Keep the amber "Needs revision" status.
+Important counting convention: seven executable statement nodes are in the function body, excluding the function signature. The else keyword is part of the conditional, not a separate statement. Only the odd-count increment is an unmatched statement, within one unmatched branch.
+
+Amber notice below results:
+Headline: "1 model-added branch"
+Detail: "Counting odd numbers is required, but no pseudocode step specifies it."
+This notice must be legible and make clear that the model filled a required gap in the learner's algorithm.
+
+Constraints: This is the state AFTER Attribute and test has completed, while hovering over code. The code must correctly count both even and odd integers and pass its tests. The missing else branch must remain visibly absent from the learner's pseudocode. Do not add unrelated logging, validation, edge cases, panels, extra code, extra controls, or watermark. Preserve the existing professional UI style, clean layout, and readable text.

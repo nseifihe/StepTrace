@@ -1,0 +1,82 @@
+{
+  "id": "count_words",
+  "title": "Count word frequencies",
+  "description": "Return a dictionary that maps each word in the text to how many times it appears. Words are separated by spaces. Treat uppercase and lowercase as the same word.",
+  "function_name": "count_words",
+  "signature": "count_words(text)",
+  "examples": [
+    {
+      "args": [
+        "a b a"
+      ],
+      "expected": {
+        "a": 2,
+        "b": 1
+      }
+    },
+    {
+      "args": [
+        ""
+      ],
+      "expected": {}
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        "a b a"
+      ],
+      "expected": {
+        "a": 2,
+        "b": 1
+      }
+    },
+    {
+      "args": [
+        ""
+      ],
+      "expected": {}
+    },
+    {
+      "args": [
+        "The the THE"
+      ],
+      "expected": {
+        "the": 3
+      }
+    },
+    {
+      "args": [
+        "one"
+      ],
+      "expected": {
+        "one": 1
+      }
+    },
+    {
+      "args": [
+        "x y z y"
+      ],
+      "expected": {
+        "x": 1,
+        "y": 2,
+        "z": 1
+      }
+    }
+  ],
+  "reference_pseudocode": [
+    "create an empty dictionary called counts",
+    "convert the text to lowercase",
+    "split the text into words",
+    "for each word",
+    "    if the word is already in counts, add 1 to its count",
+    "    otherwise set its count to 1",
+    "return counts"
+  ],
+  "reference_solution": "def count_words(text):\n    counts = {}\n    text = text.lower()\n    words = text.split()\n    for w in words:\n        if w in counts:\n            counts[w] += 1\n        else:\n            counts[w] = 1\n    return counts\n",
+  "omission_hooks": {
+    "branch": "otherwise set its count to 1",
+    "edge_case": "convert the text to lowercase",
+    "initialization": "create an empty dictionary called counts"
+  }
+}

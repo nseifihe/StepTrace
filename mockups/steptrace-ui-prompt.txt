@@ -1,0 +1,40 @@
+Use case: ui-mockup
+Asset type: a proposal-ready high-fidelity desktop web application mockup for StepTrace.
+Primary request: Show a pseudocode-first learning environment with learner-written pseudocode on the LEFT and actual generated Python on the RIGHT. Capture the exact moment the user hovers over generated Python and its originating text span in the pseudocode highlights simultaneously.
+
+Proposal context: StepTrace helps novice programmers connect their algorithm to LLM-generated Python. Learners write plain-language steps, generate code, test it, inspect attribution, and revise. Passing tests and having all generated behavior attributable to the learner's algorithm are separate completion criteria. Unmatched model-added code must be visible.
+
+Style/medium: A crisp, believable, carefully typeset web app screenshot. Calm neutral light interface, white editor surfaces, charcoal text, thin gray dividers, restrained blue for linked hover highlights, amber for unmatched model-added code, green for passing tests. Professional education tool with generous spacing and large legible typography. Monospaced code, plain sans-serif UI. Flat straight-on screen, landscape roughly 16:10, high resolution, no device frame, no decorative background, no photographic elements.
+
+Composition:
+- Slim app header with the exact name "StepTrace" at upper left, a simple small geometric trace icon, and a subtle label "Algorithm workspace".
+- A compact task row: title "Sum even numbers", description "Return the sum of all even numbers in a list.", and a primary button "Generate & test".
+- Two equally prominent side-by-side editor panels occupying most of the canvas. LEFT panel title "Your pseudocode" with a small "Editable" label. RIGHT panel title "Generated Python" with small "Python 3" and "Read only" labels. Both have line-number gutters, aligned baselines, clean editor padding. Do not swap the two sides.
+- Left editor contains exactly the following four numbered plain-language steps; indentation for step 3 suggests it is within the loop. The numbers belong in the gutter, not duplicated in the prose:
+1  Start total at 0.
+2  For each number in the list:
+3      If the number is even, add it to total.
+4  Return total.
+- Right editor contains exactly these seven numbered lines of Python with correct indentation and restrained syntax highlighting. Render the code literally and correctly:
+1  def sum_even(numbers):
+2      total = 0
+3      for number in numbers:
+4          if number % 2 == 0:
+5              total += number
+6      print("Total:", total)
+7      return total
+
+Critical hover interaction:
+- A single visible mouse arrow is over "total += number" on line 5 in the RIGHT editor.
+- That exact Python expression has a pale blue rounded highlight.
+- In the LEFT editor, highlight ONLY the exact originating span "add it to total" within step 3 using the SAME pale blue fill and blue underline. The earlier phrase "If the number is even," remains unhighlighted. This precise span attribution is the visual centerpiece.
+- A thin, understated blue linking curve passes through the central gutter from the highlighted Python expression to the highlighted pseudocode span, without crossing other text. Tiny matching blue endpoint dots communicate a source link.
+- A compact hover tooltip in the free whitespace of the right editor, below the code, reads "From step 3" and on a second line "add it to total". It must not obscure code.
+- Line 6, the print statement, has a pale amber row background, an amber gutter indicator, and a small readable "Model added" badge at the row's right edge. No pseudocode step is highlighted amber. The function declaration is normal task scaffolding, not model-added.
+
+Below the editors:
+A concise results strip with two distinct summary groups. "Tests" shows a green check and "5 / 5 passed". "Attribution" shows "5 of 6 statements linked" and "4 of 4 steps linked". A small amber "Needs revision" status makes it clear that passing tests alone does not complete the exercise.
+Below that, a compact amber notice reads "1 model-added statement" and "Console output has no matching pseudocode step."
+A small helper sentence along the bottom reads "Hover over generated code to see its source."
+
+Text constraints: Render the quoted UI labels and provided code accurately and legibly. Use a plausible desktop editor scale with clean visual hierarchy. Every shown pseudocode step should correspond to the displayed Python; only the print statement is unmatched. The image is one coherent working interface, not multiple views or a collage. No added panels, chat assistants, marketing copy, giant hero title, unsupported confidence scores, decorative illustrations, watermark, or extra code. The hover link from RIGHT code to LEFT pseudocode must be immediately understandable.

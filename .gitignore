@@ -1,0 +1,26 @@
+# secrets
+.env
+*.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# node / vite
+node_modules/
+app/frontend/dist/
+
+# latex build artifacts (keep proposal.pdf)
+latex/*.aux
+latex/*.log
+latex/*.bbl
+latex/*.blg
+latex/*.fls
+latex/*.fdb_latexmk
+latex/*.out
+latex/*.synctex.gz
+latex/acmart/*.log
+
+# macOS
+.DS_Store

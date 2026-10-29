@@ -1,0 +1,96 @@
+{
+  "id": "average_above",
+  "title": "Average of numbers above a threshold",
+  "description": "Return the average of the numbers in the list that are strictly greater than the threshold. If no number is above the threshold, return 0.0.",
+  "function_name": "average_above",
+  "signature": "average_above(numbers, threshold)",
+  "examples": [
+    {
+      "args": [
+        [
+          1,
+          5,
+          9
+        ],
+        4
+      ],
+      "expected": 7.0
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ],
+        10
+      ],
+      "expected": 0.0
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          5,
+          9
+        ],
+        4
+      ],
+      "expected": 7.0
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ],
+        10
+      ],
+      "expected": 0.0
+    },
+    {
+      "args": [
+        [],
+        0
+      ],
+      "expected": 0.0
+    },
+    {
+      "args": [
+        [
+          4,
+          4,
+          4
+        ],
+        4
+      ],
+      "expected": 0.0
+    },
+    {
+      "args": [
+        [
+          10,
+          20,
+          30
+        ],
+        15
+      ],
+      "expected": 25.0
+    }
+  ],
+  "reference_pseudocode": [
+    "set total to 0",
+    "set count to 0",
+    "for each number in the list",
+    "    if the number is greater than the threshold, add it to total and add 1 to count",
+    "if count is 0, return 0.0",
+    "return total divided by count"
+  ],
+  "reference_solution": "def average_above(numbers, threshold):\n    total = 0\n    count = 0\n    for n in numbers:\n        if n > threshold:\n            total += n\n            count += 1\n    if count == 0:\n        return 0.0\n    return total / count\n",
+  "omission_hooks": {
+    "branch": "if the number is greater than the threshold",
+    "edge_case": "if count is 0, return 0.0",
+    "initialization": "set count to 0"
+  }
+}

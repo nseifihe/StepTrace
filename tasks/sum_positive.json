@@ -1,0 +1,87 @@
+{
+  "id": "sum_positive",
+  "title": "Sum the positive numbers",
+  "description": "Return the sum of all numbers in the list that are greater than zero. Return 0 if there are none.",
+  "function_name": "sum_positive",
+  "signature": "sum_positive(numbers)",
+  "examples": [
+    {
+      "args": [
+        [
+          1,
+          -2,
+          3
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          -1,
+          -5
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          -2,
+          3
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          -1,
+          -5
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": 0
+    },
+    {
+      "args": [
+        [
+          0,
+          0,
+          5
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          10,
+          20,
+          30
+        ]
+      ],
+      "expected": 60
+    }
+  ],
+  "reference_pseudocode": [
+    "set total to 0",
+    "for each number in the list",
+    "    if the number is greater than 0, add it to total",
+    "return total"
+  ],
+  "reference_solution": "def sum_positive(numbers):\n    total = 0\n    for n in numbers:\n        if n > 0:\n            total += n\n    return total\n",
+  "omission_hooks": {
+    "branch": "if the number is greater than 0",
+    "edge_case": null,
+    "initialization": "set total to 0"
+  }
+}

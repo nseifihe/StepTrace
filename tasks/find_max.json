@@ -1,0 +1,84 @@
+{
+  "id": "find_max",
+  "title": "Find the largest number",
+  "description": "Return the largest number in the list. If the list is empty, return None.",
+  "function_name": "find_max",
+  "signature": "find_max(numbers)",
+  "examples": [
+    {
+      "args": [
+        [
+          3,
+          9,
+          2
+        ]
+      ],
+      "expected": 9
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": null
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        [
+          3,
+          9,
+          2
+        ]
+      ],
+      "expected": 9
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": null
+    },
+    {
+      "args": [
+        [
+          -5,
+          -2,
+          -9
+        ]
+      ],
+      "expected": -2
+    },
+    {
+      "args": [
+        [
+          7
+        ]
+      ],
+      "expected": 7
+    },
+    {
+      "args": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "reference_pseudocode": [
+    "if the list is empty, return None",
+    "set largest to the first number",
+    "for each number in the list",
+    "    if the number is bigger than largest, set largest to the number",
+    "return largest"
+  ],
+  "reference_solution": "def find_max(numbers):\n    if len(numbers) == 0:\n        return None\n    largest = numbers[0]\n    for n in numbers:\n        if n > largest:\n            largest = n\n    return largest\n",
+  "omission_hooks": {
+    "branch": "if the number is bigger than largest",
+    "edge_case": "if the list is empty, return None",
+    "initialization": "set largest to the first number"
+  }
+}

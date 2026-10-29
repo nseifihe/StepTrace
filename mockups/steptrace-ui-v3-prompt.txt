@@ -1,0 +1,13 @@
+Use case: precise-object-edit
+Asset type: final revised StepTrace UI mockup for the proposal.
+Input images: Image 1 is the existing live-translation StepTrace mockup and is the edit target.
+Primary request: Correct the final-action button so it initiates BOTH attribution and testing, while Python translation still happens in real time as learners type.
+
+Change only TWO text elements:
+1. The blue TOP-RIGHT button currently says "Check attribution". Replace that label with the exact text "Attribute and test". Keep the same blue button, position, height, typography, and shape; widen it slightly to the left if needed to fit the label comfortably.
+2. The small helper sentence at the bottom currently says "Python updates as you type. Use Check attribution when ready." Replace it with the exact sentence "Python updates as you type. Select Attribute and test when ready."
+
+Preserve every other pixel-level design choice and all other content as closely as possible: the StepTrace title and icon, task description, "Your pseudocode" on the left, "Generated Python" on the right, the green "Live translation" badge, the "Python 3" badge, all line numbers, the four pseudocode steps, seven correctly indented Python lines, blue hover highlights, curve and endpoint dots, mouse pointer, hover tooltip, amber model-added print statement, test results, attribution counts, Needs revision status, and model-added warning.
+Keep the exact source-span hover: right-side "total += number" is highlighted and linked to ONLY "add it to total" in left-side pseudocode step 3. The phrase "If the number is even," is unhighlighted.
+The screenshot represents the state AFTER the final Attribute and test action has completed, showing tests and attribution results together.
+No redesign, no extra panels, no extra text, no watermark. Render the two replacement strings exactly and legibly.

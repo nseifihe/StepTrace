@@ -1,0 +1,106 @@
+{
+  "id": "remove_duplicates",
+  "title": "Remove duplicates, keep order",
+  "description": "Return a new list with the duplicate items removed. Keep only the first occurrence of each item and keep the original order.",
+  "function_name": "remove_duplicates",
+  "signature": "remove_duplicates(items)",
+  "examples": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          1,
+          3
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": []
+    }
+  ],
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          1,
+          3
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          "b",
+          "a",
+          "b",
+          "a"
+        ]
+      ],
+      "expected": [
+        "b",
+        "a"
+      ]
+    },
+    {
+      "args": [
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "expected": [
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "reference_pseudocode": [
+    "create an empty list called result",
+    "create an empty set called seen",
+    "for each item in the list",
+    "    if the item is not in seen, add it to result and add it to seen",
+    "return result"
+  ],
+  "reference_solution": "def remove_duplicates(items):\n    result = []\n    seen = set()\n    for item in items:\n        if item not in seen:\n            result.append(item)\n            seen.add(item)\n    return result\n",
+  "omission_hooks": {
+    "branch": "if the item is not in seen",
+    "edge_case": null,
+    "initialization": "create an empty set called seen"
+  }
+}
