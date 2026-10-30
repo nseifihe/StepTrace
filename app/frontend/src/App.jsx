@@ -18,8 +18,8 @@ export default function App() {
   const [result, setResult] = useState(null)        // last Attribute-and-test result
   const [checkedVersion, setCheckedVersion] = useState(null) // pseudocode+code the result refers to
   const [error, setError] = useState(null)
-  const [hoveredStep, setHoveredStep] = useState(null)        // step hovered in pseudocode or results
-  const [hoveredStmtStep, setHoveredStmtStep] = useState(null) // source step of hovered Python line
+  const [hoveredStep, setHoveredStep] = useState(null)   // step hovered in pseudocode or results
+  const [hoveredStmt, setHoveredStmt] = useState(null)   // hovered Python line (its steps and chunks)
   const timer = useRef(null)
   const latestReq = useRef(0)
   const cache = useRef(new Map())
@@ -87,7 +87,9 @@ export default function App() {
 
   const stale = !!result && !!checkedVersion && (checkedVersion.pseudocode !== pseudocode || checkedVersion.code !== code)
   const attribution = result && !stale ? result.attribution : null
-  const liveStep = hoveredStmtStep ?? hoveredStep
+  const liveSteps = hoveredStmt ? hoveredStmt.steps : hoveredStep ? [hoveredStep] : []
+  const liveChunks = hoveredStmt && attribution ? attribution.chunks.filter((c) => hoveredStmt.chunks.includes(c.id)) : []
+  const deadChunks = attribution ? attribution.chunks.filter((c) => !c.linked) : []
 
   return (
     <>
@@ -139,8 +141,10 @@ export default function App() {
           <PseudocodeEditor
             value={pseudocode}
             onChange={onPseudocodeChange}
-            linkedStep={hoveredStmtStep}
+            linkedSteps={liveSteps}
+            linkedChunks={liveChunks}
             deadSteps={attribution ? attribution.dead_steps : []}
+            deadChunks={deadChunks}
             onHoverStep={setHoveredStep}
           />
         </div>
@@ -156,8 +160,8 @@ export default function App() {
             code={code}
             attribution={attribution}
             stale={stale}
-            hoveredStep={liveStep}
-            onHoverStatement={setHoveredStmtStep}
+            hoveredSteps={liveSteps}
+            onHoverStatement={setHoveredStmt}
             error={translateError && !code ? translateError : null}
           />
         </div>
@@ -166,7 +170,7 @@ export default function App() {
       <Results
         result={result}
         stale={stale}
-        onHoverStatement={(s) => setHoveredStmtStep(s ? s.step : null)}
+        onHoverStatement={setHoveredStmt}
         onHoverStep={setHoveredStep}
       />
 

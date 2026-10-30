@@ -21,11 +21,12 @@ function renderCode(text, parts) {
 
 /**
  * Read-only Python with attribution overlays.
- * `attribution` (from the last check) gives one unit per non-blank line with a step (number, "task", or null).
- * Consecutive null-step lines are grouped into one amber block. Hovering a line highlights its source step.
+ * `attribution` (from the last check) gives one unit per non-blank line with the chunks it implements
+ * (`chunks`, `steps`; `step` is "task" for the def line, else the first step or null).
+ * Consecutive unlinked lines are grouped into one amber block. Hovering a line highlights its source steps and chunks.
  * A linked statement's `parts` with asked=false are model-added details, marked inside the line by column span.
  */
-export default function PythonView({ code, attribution, stale, hoveredStep, onHoverStatement, error }) {
+export default function PythonView({ code, attribution, stale, hoveredSteps, onHoverStatement, error }) {
   const [hoverLine, setHoverLine] = useState(null)
   const lines = (code || '').replace(/\n$/, '').split('\n')
 
@@ -46,7 +47,8 @@ export default function PythonView({ code, attribution, stale, hoveredStep, onHo
     return map
   }, [attribution, code])
 
-  const stepText = (n) => attribution?.steps.find((s) => s.n === n)?.text?.trim()
+  const chunkText = (id) => attribution?.chunks?.find((c) => c.id === id)?.text
+  const isLinkedTo = (s) => !!s && Array.isArray(s.steps) && s.steps.some((n) => (hoveredSteps || []).includes(n))
 
   if (error) return <div className="editor py"><div className="row"><span className="ln"> </span><span className="code error">{error}</span></div></div>
   if (!code) return <div className="editor py"><div className="placeholder">Python appears here as you write steps.</div></div>
@@ -56,7 +58,7 @@ export default function PythonView({ code, attribution, stale, hoveredStep, onHo
   lines.forEach((text, i) => {
     const n = i + 1
     const s = byLine.get(n)
-    const orphan = !!s && s.step === null && !stale
+    const orphan = !!s && s.step !== 'task' && !(s.chunks && s.chunks.length) && !stale
     const last = blocks[blocks.length - 1]
     if (orphan && last && last.orphan) last.rows.push({ n, text, s })
     else if (!orphan && last && !last.orphan) last.rows.push({ n, text, s })
@@ -67,19 +69,19 @@ export default function PythonView({ code, attribution, stale, hoveredStep, onHo
   const hoveredDetails = flaggedParts(hovered, hoverLine)
   const tip = hovered && !stale ? (
     hovered.step === 'task' ? { cls: 'amber', t1: 'From the task', t2: 'The function signature comes from the task, not from a step.' }
-    : hovered.step === null ? { cls: 'amber', t1: 'Model added', t2: hovered.reason || 'No pseudocode step asks for this statement.' }
-    : hoveredDetails.length ? { cls: 'amber', t1: `From step ${hovered.step}, with a model-added detail`,
-        t2: hoveredDetails.map((p) => `${p.text} — ${p.reason || 'The step does not ask for this operation.'}`).join('\n') }
-    : { cls: '', t1: `From step ${hovered.step}`, t2: stepText(hovered.step) }
+    : !(hovered.chunks && hovered.chunks.length) ? { cls: 'amber', t1: 'Model added', t2: hovered.reason || 'No pseudocode step asks for this line.' }
+    : hoveredDetails.length ? { cls: 'amber', t1: `From step ${hovered.steps.join(', ')}, with a model-added detail`,
+        t2: hoveredDetails.map((p) => `${p.text} — ${p.reason || 'No step asks for this operation.'}`).join('\n') }
+    : { cls: '', t1: `From step ${hovered.steps.join(', ')}`, t2: hovered.chunks.map((id) => `${id}: ${chunkText(id) || ''}`).join('\n') }
   ) : null
 
-  const enter = (n, s) => { setHoverLine(n); onHoverStatement && onHoverStatement(s && typeof s.step === 'number' ? s.step : null) }
+  const enter = (n, s) => { setHoverLine(n); onHoverStatement && onHoverStatement(s && s.chunks && s.chunks.length ? s : null) }
   const leave = () => { setHoverLine(null); onHoverStatement && onHoverStatement(null) }
 
   const rowCls = (n, s) => {
     const c = ['row', 'clickable']
     if (hoverLine === n) c.push('hover')
-    else if (!stale && hoveredStep && s && s.step === hoveredStep) c.push('linked')
+    else if (!stale && isLinkedTo(s)) c.push('linked')
     return c.join(' ')
   }
 
