@@ -85,5 +85,5 @@ def translate(task: dict, pseudocode: str) -> str:
         + "\n".join(f"{n}. {s}" for n, s in steps)
         + "\n\nPython:"
     )
-    out = llm.complete(SYSTEM, user)
+    out = llm.complete(SYSTEM, user, purpose="translate")
     return drop_stray_pass(restore_name(llm.strip_code_fence(out), task))

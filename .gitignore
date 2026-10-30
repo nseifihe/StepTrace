@@ -24,3 +24,6 @@ latex/acmart/*.log
 
 # macOS
 .DS_Store
+
+# model call log
+app/logs/

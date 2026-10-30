@@ -144,7 +144,7 @@ def _classify_dead(chunk_list, dead_ids, code):
         + "\n\nUnmatched chunk ids: " + ", ".join(dead_ids)
     )
     try:
-        data = llm.extract_json(llm.complete(CAUSE_SYSTEM, user, json_mode=True))
+        data = llm.extract_json(llm.complete(CAUSE_SYSTEM, user, json_mode=True, purpose="cause"))
     except llm.ModelError:
         return  # the coverage result stands on its own; the cause is a refinement
     for item in data.get("chunks", []) if isinstance(data, dict) else []:
@@ -191,7 +191,7 @@ def attribute(task: dict, pseudocode: str, code: str) -> dict:
             )
             # Thinking off: with the whole code in view the model judges well without it, and on free
             # tiers thinking runs past a minute and trips rate limits.
-            data = llm.extract_json(llm.complete(SYSTEM, user, json_mode=True))
+            data = llm.extract_json(llm.complete(SYSTEM, user, json_mode=True, purpose="attribute"))
             by_line = {u["lineno"]: u for u in pending}
             answered = set()
             for item in data.get("lines", []) if isinstance(data, dict) else []:

@@ -238,7 +238,7 @@ def chunk_steps(steps) -> list:
         raw = [dict(step=n, text=s.strip(), kind="other") for n, s in steps]
     else:
         user = "Pseudocode steps:\n" + "\n".join(f"{n}. {s}" for n, s in steps)
-        data = llm.extract_json(llm.complete(SYSTEM, user, json_mode=True))
+        data = llm.extract_json(llm.complete(SYSTEM, user, json_mode=True, purpose="chunk"))
         raw = data.get("chunks", []) if isinstance(data, dict) else []
     chunks = _normalise(steps, raw)
     _cache[key] = [dict(c) for c in chunks]

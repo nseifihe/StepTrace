@@ -18,6 +18,12 @@ for every call; the attribution prompt shows the whole code, which is enough con
 
 Open http://localhost:8000. For front-end live reload, run `npm run dev` in `frontend/` and open http://localhost:5173 (it proxies `/api` to :8000).
 
+## Model call log
+
+Every model call is appended as one JSON line to `app/logs/model_calls.jsonl` (ignored by git): timestamp, purpose
+(`translate`, `chunk`, `attribute`, `cause`), model, the exact prompts and response, token usage, latency, and any error.
+Set `STEPTRACE_LOG` in `app/.env` to another path, or to an empty value to disable it. The evaluation and the study read this file.
+
 ## Layout
 
 - `backend/main.py` FastAPI routes: `/api/tasks`, `/api/tasks/{id}`, `/api/translate`, `/api/check`, `/api/health`.
