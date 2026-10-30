@@ -1,8 +1,8 @@
 """Model client. Provider is chosen by STEPTRACE_PROVIDER: openai (default), ollama, anthropic, or mock.
 
-openai:    any OpenAI-compatible chat-completions endpoint. Default is Z.AI's free GLM-4.5-Flash.
-           STEPTRACE_API_KEY (or the endpoint's own variable: OPENAI_API_KEY, ZAI_API_KEY, ...), STEPTRACE_MODEL (default glm-4.5-flash),
-           STEPTRACE_BASE_URL (default https://api.z.ai/api/paas/v4),
+openai:    any OpenAI-compatible chat-completions endpoint. Default is OpenAI's gpt-6-luna ($0.10 / $0.50 per 1M tokens).
+           STEPTRACE_API_KEY (or the endpoint's own variable: OPENAI_API_KEY, ZAI_API_KEY, ...), STEPTRACE_MODEL (default gpt-6-luna),
+           STEPTRACE_BASE_URL (default https://api.openai.com/v1),
            STEPTRACE_EXTRA_BODY: JSON merged into every request. When unset, a per-endpoint default
            turns thinking off at temperature 0 (Z.AI, DashScope) or sets low reasoning effort (api.openai.com), and
            complete(..., think=True) turns it on instead; the parts pass of attribution needs that.
@@ -36,8 +36,8 @@ _load_dotenv(__import__("pathlib").Path(__file__).resolve().parents[1] / ".env")
 
 PROVIDER = os.environ.get("STEPTRACE_PROVIDER", "openai")
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-BASE_URL = os.environ.get("STEPTRACE_BASE_URL", "https://api.z.ai/api/paas/v4").rstrip("/")
-DEFAULT_MODELS = {"openai": "glm-4.5-flash", "ollama": "qwen3.5:4b", "anthropic": "claude-haiku-5-5"}
+BASE_URL = os.environ.get("STEPTRACE_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+DEFAULT_MODELS = {"openai": "gpt-6-luna", "ollama": "qwen3.5:4b", "anthropic": "claude-haiku-5-5"}
 MODEL = os.environ.get("STEPTRACE_MODEL") or DEFAULT_MODELS.get(PROVIDER, "mock")
 TIMEOUT = float(os.environ.get("STEPTRACE_TIMEOUT", "180"))  # free tiers with thinking on can take over a minute
 
