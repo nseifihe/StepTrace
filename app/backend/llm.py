@@ -1,7 +1,7 @@
 """Model client. Provider is chosen by STEPTRACE_PROVIDER: openai (default), ollama, anthropic, or mock.
 
 openai:    any OpenAI-compatible chat-completions endpoint. Default is Z.AI's free GLM-4.5-Flash.
-           STEPTRACE_API_KEY, STEPTRACE_MODEL (default glm-4.5-flash),
+           STEPTRACE_API_KEY (or the endpoint's own variable: OPENAI_API_KEY, ZAI_API_KEY, ...), STEPTRACE_MODEL (default glm-4.5-flash),
            STEPTRACE_BASE_URL (default https://api.z.ai/api/paas/v4),
            STEPTRACE_EXTRA_BODY: JSON merged into every request. When unset, a per-endpoint default
            turns thinking off at temperature 0 (Z.AI, DashScope) or sets low reasoning effort (api.openai.com), and
@@ -74,10 +74,22 @@ def complete(system: str, user: str, json_mode: bool = False, think: bool = Fals
     raise ModelError(f"provider {PROVIDER!r} has no live completion")
 
 
+# Each endpoint's usual key variable, so several keys can sit in app/.env and the base URL picks one.
+KEY_VARS = {"api.openai.com": "OPENAI_API_KEY", "z.ai": "ZAI_API_KEY", "aliyuncs.com": "DASHSCOPE_API_KEY",
+            "deepseek.com": "DEEPSEEK_API_KEY", "groq.com": "GROQ_API_KEY", "googleapis.com": "GEMINI_API_KEY"}
+
+
+def _api_key():
+    for host, var in KEY_VARS.items():
+        if host in BASE_URL and os.environ.get(var):
+            return os.environ[var]
+    return os.environ.get("STEPTRACE_API_KEY")
+
+
 def _openai(system, user, json_mode, think):
-    key = os.environ.get("STEPTRACE_API_KEY") or os.environ.get("OPENAI_API_KEY")
+    key = _api_key()
     if not key:
-        raise ModelError("STEPTRACE_API_KEY is not set (put it in app/.env)")
+        raise ModelError("no API key for this endpoint: set STEPTRACE_API_KEY in app/.env")
     body = {
         "model": MODEL,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
