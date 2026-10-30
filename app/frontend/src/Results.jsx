@@ -2,13 +2,21 @@ import React from 'react'
 
 const fmt = (v) => JSON.stringify(v)
 
+/** Feedback per cause of a pseudocode part that produced no code (from the backend's cause call). */
+const CAUSE = {
+  redundant: 'Redundant: another step already asks for this. Merge or remove it.',
+  vague: 'Too vague to translate. Say which case and what to do.',
+  control_flow: 'Realised by the structure of the code. Nothing to fix.',
+  dropped: 'Clear, but the translation left it out. Reword the step or translate again.',
+}
+
 export default function Results({ result, stale, onHoverStatement, onHoverStep }) {
   if (!result) return null
   const { tests, tests_passed, tests_total, attribution: a, done } = result
   const allPass = tests_passed === tests_total
   const failing = tests.filter((t) => !t.passed)
   const orphanStmts = a.statements.filter((s) => a.orphans.includes(s.id))
-  const deadSteps = a.steps.filter((s) => a.dead_steps.includes(s.n))
+  const deadChunks = (a.chunks || []).filter((c) => !c.linked)
   const details = a.details || []
 
   return (
@@ -28,6 +36,7 @@ export default function Results({ result, stale, onHoverStatement, onHoverStep }
         <div className="sec" style={{ marginLeft: 16 }}><span className="label">Attribution</span></div>
         <div className="sec"><span className="stat"><b>{a.statements_linked} of {a.statements_total}</b> statements linked</span></div>
         <div className="sec"><span className="stat"><b>{a.steps_linked} of {a.steps_total}</b> steps linked</span></div>
+        {a.chunks_total > 0 && <div className="sec"><span className="stat"><b>{a.chunks_linked} of {a.chunks_total}</b> parts linked</span></div>}
         {stale
           ? <div className="status-pill stale">Pseudocode changed. Run Attribute and test again.</div>
           : done
@@ -86,16 +95,16 @@ export default function Results({ result, stale, onHoverStatement, onHoverStep }
         </div>
       )}
 
-      {deadSteps.length > 0 && (
+      {deadChunks.length > 0 && (
         <div className="notice">
           <span className="bang">!</span>
           <div>
-            <div className="h">{deadSteps.length} step{deadSteps.length > 1 ? 's' : ''} produced no code</div>
-            <div className="d">The model did not act on these steps. They may be redundant, or too vague to translate.</div>
+            <div className="h">{deadChunks.length} part{deadChunks.length > 1 ? 's' : ''} of your pseudocode produced no code</div>
+            <div className="d">No line of the Python implements these phrases. The cause says what to do about each.</div>
             <ul>
-              {deadSteps.map((s) => (
-                <li key={s.n} className="hoverable" onMouseEnter={() => onHoverStep(s.n)} onMouseLeave={() => onHoverStep(null)}>
-                  Step {s.n}: <code>{s.text.trim()}</code>
+              {deadChunks.map((c) => (
+                <li key={c.id} className="hoverable" onMouseEnter={() => onHoverStep(c.step)} onMouseLeave={() => onHoverStep(null)}>
+                  Step {c.step}: <code>{c.text}</code>{CAUSE[c.cause] ? ` — ${CAUSE[c.cause]}` : ''}{c.cause_reason ? ` (${c.cause_reason})` : ''}
                 </li>
               ))}
             </ul>

@@ -69,6 +69,9 @@ select { font: inherit; }
 .pseudo .mirror .row.dead { background: var(--amber-soft); }
 .pseudo .mirror .row .code { color: transparent; }
 .pseudo .mirror .row { pointer-events: auto; }
+.pseudo .mirror .row .code mark { color: inherit; border-radius: 3px; padding: 0 1px; }
+.pseudo .mirror .row .code mark.chunk-linked { background: #bfd6ff; }
+.pseudo .mirror .row .code mark.chunk-dead { background: #fde7c3; border-bottom: 2px solid var(--amber); }
 .pseudo textarea {
   position: relative; z-index: 2; flex: 1; width: 100%; min-height: 360px; resize: none;
   margin: 0; padding: 8px 16px 12px 64px; border: 0; outline: 0; background: transparent;

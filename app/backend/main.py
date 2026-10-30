@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 import attribution
+import chunks
 import llm
 import runner
 import tasks
@@ -46,6 +47,19 @@ def list_tasks():
 @app.get("/api/tasks/{task_id}")
 def get_task(task_id: str):
     return tasks.public_task(_task(task_id))
+
+
+@app.post("/api/chunks")
+def do_chunks(body: TranslateIn):
+    """Split the pseudocode into chunks only; for inspecting the chunker on its own."""
+    _task(body.task_id)
+    from translate import numbered_steps
+    steps = numbered_steps(body.pseudocode)
+    try:
+        chunk_list = chunks.chunk_steps(steps)
+    except llm.ModelError as e:
+        raise HTTPException(502, str(e))
+    return dict(chunks=chunk_list, uncovered=chunks.uncovered(steps, chunk_list))
 
 
 @app.post("/api/translate")
