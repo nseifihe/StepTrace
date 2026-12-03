@@ -1,0 +1,414 @@
+\documentclass[sigconf,nonacm]{acmart}
+% nonacm: removes ACM copyright/permission block (course paper, not a submission)
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,positioning}
+
+% Flag colours of the StepTrace interface, used in the check-process figure.
+\definecolor{flagLinked}{HTML}{257DE0}
+\definecolor{flagAdded}{HTML}{E08A1E}
+\definecolor{flagDecided}{HTML}{7C5CD6}
+\definecolor{flagFailed}{HTML}{DC3C3D}
+\definecolor{flagNeutral}{HTML}{8C8C8C}
+
+\newcommand{\method}{StepTrace\xspace}
+
+\begin{document}
+\title{\method: Teaching Algorithmic Thinking by Attributing LLM-Generated Code to Pseudocode}
+
+\author{Nima Seifi}
+\email{nseifihe@cs.sfu.ca}
+\affiliation{%
+    \institution{Simon Fraser University}
+    \city{Burnaby}
+    \country{Canada}
+}
+
+\begin{abstract}
+    As code authoring tasks are increasingly delegated to LLMs, programming education should emphasize algorithmic thinking and code comprehension over manual code authoring. Current LLM usage may inhibit these learning outcomes as models may fill in logic the learner never specified, and learners can accept the result without ever confronting what was added. We present \method, a programming environment where learners write plain-language algorithms that an LLM translates into executable Python in real time. \method also links the generated code to the pseudocode step it implements. Unlike existing tools, it flags code that no step requested. Our contributions are a web-based prototype of \method and an informal user study.
+\end{abstract}
+
+
+
+\maketitle
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/steptrace-ui-model-added.png}
+    \caption{The \method interface. Python code updates in real time as the learner writes pseudocode, and clicking \emph{Attribute and test} initiates the final checks. Hovering over a code line highlights the source pseudocode step in blue. In the example, no step gives the counter a start value. The system therefore marks the line \texttt{counter = 0} as added by the model.}
+    \label{fig:steptrace-ui}
+    % \begin{description}
+    %   \item[Pseudocode editor] Learners write their algorithm in plain language. Each step is a separate line, and the model translates it into Python in real time.
+    %   \item[Python editor] The model's translation of the pseudocode is displayed here.
+    %   \item[Attribute and test] This button triggers the attribution and test checks. Each generated statement is linked to the pseudocode step it implements, and statements that implement behaviour that no step asked is highlighted in orange.
+    % \end{description}
+\end{figure*}
+
+\section{Introduction}
+
+Introductory programming has traditionally treated code writing as the central skill, and much of a novice's effort goes into learning syntax. Denny et al.\ found that students struggled to produce syntactically correct code even for short exercises~\cite{DBLP:conf/iticse/DennyLTH11}. LLMs can now solve introductory exercises directly from the problem description~\cite{DBLP:conf/ace/Finnie-AnsleyDB22,DBLP:conf/iticse/Prather00BACKKK23}, which weakens the case for syntax fluency as the primary learning goal. Instructors have begun to respond by re-weighting learning outcomes toward problem decomposition, testing, and reading code~\cite{DBLP:journals/cacm/DennyPBFHLLRSS24,DBLP:conf/iticse/VadapartyZSPAB024}. Delegating implementation to a model creates an opportunity for the learner to focus on these skills. We investigate a division of labour in which the learner writes the algorithm as plain-language pseudocode and a model translates it into code.
+
+Prather et al.\ observed struggling students incorporating LLM-generated code without maintaining a clear understanding of their solutions~\cite{DBLP:conf/icer/PratherR0MRBKWB24}. Zi et al.\ found that beginners struggled to predict the behaviour of generated implementations even when they understood the corresponding natural-language descriptions~\cite{DBLP:conf/sigsoft/ZiLGAF25}. This division of labour can therefore leave learners with working code that they do not understand. Similarly, Tambon et al.\ identify ``non-prompted consideration'' as a category of bugs in LLM-generated code, where the model implements behaviour the prompt did not request~\cite{DBLP:journals/ese/TambonDNKDA25}. In our setting, the model can thus make algorithmic decisions that the learner never specified. We use the term \emph{non-prompted code} (NPC) to describe generated code that the learner's pseudocode does not account for. When NPC completes an incomplete algorithm, a learner who does not understand the generated code can obtain a passing solution without noticing what they omitted. In an educational setting, NPC therefore matters even when the code is correct.
+
+These concerns motivate our research question: how should an LLM-assisted programming environment help learners identify which algorithmic decisions their pseudocode specifies and which the model supplies? Our design goal is to make NPC visible and give learners an opportunity to address gaps in their algorithms.
+
+Unit tests assess a program's behaviour on the supplied cases. They do not examine whether the learner's pseudocode accounts for the generated code. We therefore present \method, a pseudocode-first programming environment that combines unit tests with statement-level attribution (Figure~\ref{fig:steptrace-ui}). Learners write their algorithms as plain-language pseudocode steps, and the model translates these steps into Python in real time. Pseudocode need not reproduce Python syntax; it should express the algorithmic decisions underlying the generated code. On the learner's request, \method runs the unit tests and links each generated statement to the pseudocode step it implements. It flags the statements that it cannot attribute to the pseudocode as NPC for the learner to inspect. The learner can examine these statements, revise their pseudocode, and repeat the process. \method uses both tests and attribution as completion criteria. A video demonstrates the interaction.\footnote{\url{https://youtu.be/8jTHNn67Tek}}
+
+Prior systems support different parts of this process. Prompt Problems asks students to obtain working code through natural-language prompts and provides feedback through test results~\cite{DBLP:conf/sigcse/00010PLABR24}. It does not explicitly relate generated statements back to the prompt. CodeAid, unlike Prompt Problems~\cite{DBLP:conf/sigcse/00010PLABR24}, withholds complete solutions and provides conceptual explanations and pseudocode-style hints~\cite{DBLP:conf/chi/KazemitabaarYWH24}. Students therefore write the code themselves and still spend effort on syntax. CoLadder lets programmers decompose tasks into hierarchical prompt blocks and, unlike Prompt Problems~\cite{DBLP:conf/sigcse/00010PLABR24}, maintains links between each block and the code it generates~\cite{DBLP:conf/uist/YenZSXZ24}. These links identify which prompt produced a code segment, but do not determine whether every statement within that segment was requested. In contrast, \method attributes single statements, so it can report each statement that no pseudocode step requested as NPC.
+
+Our contributions are as follows:
+\begin{itemize}
+    \item A web-based prototype of \method, which links generated Python statements to learner-authored pseudocode and integrates NPC feedback into an iterative revision workflow.
+    \item An informal evaluation with five experienced programmers, examining how participants interpret the attribution feedback and respond to NPC (Section~\ref{sec:evaluation}).
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+
+% ---- Related work plan (decided 2026-10-23; see ../related_work_plan.md) ----
+% Four paragraphs. Nothing below renders yet; prose is drafted one paragraph at a time.
+
+\subsection{Skills That Are Relevant in the AI-Coding Era}
+\label{sec:rw-skills}
+% P1. Skills that matter when AI writes the code
+% - Claim: delegating code authoring to a model is acceptable; the learner must still own
+%   the algorithm and understand the code that results.
+% - Denny et al. CACM 2024 (have): learning outcomes shift toward comprehension and problem solving.
+% - Prompt Problems, SIGCSE 2024 (have): shift from writing to reading, comprehending, evaluating generated code.
+% - CS1-LLM, ITiCSE 2024 (have): course teaches with LLMs from day one and still assesses understanding.
+% - Poitras et al. VGCEC 2024 (new): learners use AI to translate subgoals into code; weaker readers rely more.
+% - Xie et al. CSE 2019 (new): tracing, syntax, templates are separable skills; syntax can be removed alone.
+% - Add: block-based programming already delegates syntax away (Weintrop and Wilensky; dual-modality editors).
+% - Wing 2006 / Futschek 2006: only if the definition matches the one already used in the intro.
+% - Dropped: Lister 2004, Lopez 2008, Lister 2009, Fowler 2022 (reading/tracing hierarchy; not relevant).
+
+LLMs now solve CS1-level exercises directly from the problem description~\cite{DBLP:conf/ace/Finnie-AnsleyDB22,DBLP:conf/iticse/Prather00BACKKK23}. Denny et al.\ argue that this capability moves the goal of introductory courses from producing code toward reading and evaluating code and decomposing problems~\cite{DBLP:journals/cacm/DennyPBFHLLRSS24}. Prompt Problems operationalize that shift by asking students to obtain working code through a natural-language prompt rather than by manually writing it~\cite{DBLP:conf/sigcse/00010PLABR24}. CS1-LLM applies the same stance to a full course: students use an LLM from the first week and assessments focus on decomposition and code reading~\cite{DBLP:conf/iticse/VadapartyZSPAB024}. In that course and in a study by Poitras et al., researchers observed that learners used the model mainly to turn subgoals they had already identified into code~\cite{DBLP:conf/sigcse/PoitrasCS24}. The learner supplied the plan and the model supplied the syntax. This seemingly new division of labour actually predates LLMs: block-based environments removed syntax from the learner's responsibilities in the same way. Weintrop and Wilensky found that students who learned with blocks scored at least as high on concept tests as peers who learned with text~\cite{DBLP:journals/toce/WeintropW17}. Bau et al.\ explain why blocks have this effect: learners pick constructs from a palette instead of recalling syntax, and blocks only connect in valid ways, so syntax errors cannot occur~\cite{DBLP:journals/cacm/BauGKST17}. An LLM translator removes the same skill that the block palette removed. What remains for the learner is to specify the algorithm and to understand the code that implements it. \method is designed around these two skills. For the first, the learner writes each goal as a pseudocode step, and the model translates the steps into Python. For the second, \method links each generated statement to the step that it implements.
+
+% P2. AI-powered learning tools and their drawbacks (decided: three-group split by what the tool does with code)
+% - Group A, withhold code: CodeAid (have), CodeHelp Koli 2023 (new). Student writes every line; keeps syntax
+%   burden; explanations are of student code, not model code.
+% - Group B, generate and check behaviour: Prompt Problems (have), Padurean et al. ICER 2026 (new): prompt in,
+%   tests out; trial-and-error prompt revision; nothing checks understanding of the code between.
+% - Group C, structure the request before generation: Yeh et al. SIGCSE 2025 (new, clarifying questions),
+%   Ponzini et al. MIS4TEL 2025 (new, visual decomposition, bottom-up generation), Kazemitabaar Koli 2023 (new,
+%   evidence: single-prompt users score lower). Shapes input but still returns whole program; step-to-code link implicit.
+% - StepTrace: group C input, plus the per-statement check none of the groups has.
+% - Tools for programmers (CoLadder etc.) go to P3, not here.
+\subsection{Existing Learning Tools}
+\label{sec:rw-tools}
+
+Learning tools built on LLMs differ in what they do with the code the model could write. The first group withholds it. CodeAid~\cite{DBLP:conf/chi/KazemitabaarYWH24} and CodeHelp~\cite{DBLP:conf/koli/LiffitonSSD23} answer student questions with explanations, hints, and pseudocode-style suggestions, and both refuse to produce code so that the student writes every line. A second group generates the code and judges it by its behaviour. Unlike CodeAid~\cite{DBLP:conf/chi/KazemitabaarYWH24}, Prompt Problems~\cite{DBLP:conf/sigcse/00010PLABR24} asks the student to write a natural-language prompt, generate a program from it, and run that program against tests. A third group structures the request before generation. Yeh et al.\ have the model ask the student questions about the task before it writes code~\cite{DBLP:conf/sigcse/YehTGYFC25}, and Ponzini et al.\ guide the student through a visual decomposition and generate code for each sub-task~\cite{DBLP:conf/mis4tel/PonziniADG25}.
+
+The first group keeps the student responsible for syntax, the skill that block-based environments already showed to be separable from the rest of programming. Its explanations also describe code the student wrote, never code a model wrote. Model-generated solutions to introductory problems contain fewer defects than novice solutions~\cite{SantaMolison25,DBLP:conf/ace/Finnie-AnsleyDB22}, and novices learn more efficiently from studying a correct solution than from unguided problem-solving~\cite{SwellerCooper85,Zhi19}. Withholding the model's code therefore discards a worked example the student could learn to reproduce. P\u{a}durean et al.\ found that students solving tasks like Prompt Problems~\cite{DBLP:conf/sigcse/00010PLABR24} revise the prompt largely by trial and error when tests fail~\cite{DBLP:conf/icer/PadureanRBBDGLMPS26}. The student sees the prompt go in and the test results come out, and nothing in between checks whether they understand the program that was produced. Kazemitabaar et al.\ observed that novices who generated whole solutions from a single prompt tended to score lower on a post-test, while novices who engaged more with the task tended to score higher~\cite{DBLP:conf/koli/KazemitabaarHHEWG23}. The tools in the third group force the learner to engage with the input. Unlike Yeh et al.~\cite{DBLP:conf/sigcse/YehTGYFC25}, Ponzini et al.~\cite{DBLP:conf/mis4tel/PonziniADG25} also link each part of the generated code to the sub-task that produced it. This link rests only on the fact that the sub-task generated the code. Neither tool checks whether the generated code reflects what the learner asked for. Like Ponzini et al., \method has the learner decompose the task before generation. Unlike them, \method adds a check after generation by comparing the generated code against the learner's steps.
+
+% P3. Linking natural language to generated code (decided: novice evidence first, then programmer tools, then gap)
+% (a) Novices do not understand generated code
+% - Nguyen et al. CHI 2024 (new): 120 beginners struggle to write and revise prompts even at their skill level.
+% - Zi et al. FSE 2025 (have): understood the NL description but not the generated code; 32.5% per-task success.
+% - Vaithilingam CHI EA 2022 (new): experienced programmers also struggle to understand/edit/debug Copilot output.
+% - Prather ICER 2024 (have): already in intro; not repeated here.
+% - Kazemitabaar Koli 2023: used in P2; its "extra unspecified code" finding goes to P4.
+% (b) Programmer tools that keep request and code connected
+% - CoLadder UIST 2024 (have): prompt-block hierarchy, each block linked to its code segment by construction.
+% - NeuroSync UIST 2025 (have): exposes the model's interpretation as an editable intermediate.
+% - Tang et al. VL/HCC 2025 (new): summary-mediated prompting; authors call for summary-to-code traceability.
+% - TiCoder TSE 2024 (new): clarify intent before generation by accepting/rejecting candidate tests.
+% - Dropped: ContextCite, Sketch Then Generate (optional, not needed), "grill me" prompts (not citable).
+% (c) Gap: all built for and evaluated with experienced programmers; links are authored or implicit;
+%     none analyses the output to report which statements the request accounts for.
+\subsection{Linking Natural Language to Code}
+\label{sec:rw-linking}
+Generated code helps a learner only if the learner can understand it, and several studies show that novices often cannot. Nguyen et al.\ studied 120 beginner programmers and found that they struggled to write a prompt and to revise it after seeing the generated code, even on problems at their own skill level~\cite{DBLP:conf/chi/NguyenBZGAF24}. Zi et al.\ isolated the reading step: CS1 students who understood a natural-language description of a function often could not predict the behaviour of the LLM-generated implementation~\cite{DBLP:conf/sigsoft/ZiLGAF25}. The difficulty is not confined to novices. Vaithilingam et al.\ found that experienced programmers also struggled to understand, edit, and debug Copilot output~\cite{DBLP:conf/chi/VaithilingamZG22}. Tools for programmers have responded by keeping the natural-language request and the generated code visibly connected. CoLadder~\cite{DBLP:conf/uist/YenZSXZ24} lets a programmer decompose a task into a hierarchy of prompt blocks and links each block to the code segment it produced. NeuroSync~\cite{DBLP:conf/uist/ZhangSXWZQY25} instead exposes the model's interpretation of the request as an editable intermediate, so the programmer corrects the understanding instead of correcting the code. Tang et al.\ reach a similar design from the side of code modification: programmers who drove changes by editing natural-language summaries of the code reported better comprehension and control. The authors recommend that future work pursue reliable traceability between summary and code~\cite{DBLP:conf/vl/TangSHML25}. TiCoder~\cite{DBLP:journals/tse/FakhouryNSCL24} takes the opposite route and resolves ambiguity before generation by asking the programmer to accept or reject candidate tests. These systems give the programmer a statement of intent (a prompt, a block, or a summary) to inspect and edit alongside the code. They suggest that a programmer finds a mismatch with the model more easily in such a statement than in the code itself. These systems share two limits. All were built for and evaluated with experienced programmers. More importantly, each records which request produced which code, but none checks whether the generated code contains things that were not requested.
+
+
+\subsection{LLMs Generating Non-Prompted Code}
+\label{sec:rw-npc}
+% P4. Generated code does more than asked (decided: name the phenomenon, show novices mishandle it,
+%     contrast CoLadder's remedy (control) with ours (detection), land the even/odd example)
+% - Tambon et al. ESE 2025 (have): "non-prompted consideration" bug category.
+% - DevIntent arXiv 2608.07614 (have): measures violation of unstated intent in code that passes its stated tests. Checked against the arXiv HTML (v1) on 2026-11-29.
+% - Kazemitabaar Koli 2023 (have): 166 cases of extra unspecified code; 62% handled correctly, 30% kept incorrect extra, 7% deleted useful extra.
+% - CoLadder (have): names goal/code misalignment as its problem; remedy is control, not detection.
+% - Turpin / Matton: left in Implementation, not repeated here.
+% - Decided: P4 stays a separate paragraph.
+
+NPC is an established failure mode of LLM coding. Tambon et al.\ classified bugs in LLM-generated code and identified NPC as a category of its own~\cite{DBLP:journals/ese/TambonDNKDA25}, and DevIntent measures how often generated code passes its stated tests but violates the developer's intent~\cite{DBLP:journals/corr/abs-2608-07614}. Novices handle NPC poorly. Kazemitabaar et al.\ examined 166 cases of NPC from Codex and found that learners dealt with it correctly in 62\% of cases, kept incorrect extra code in 30\%, and deleted useful extra code in 7\%~\cite{DBLP:conf/koli/KazemitabaarHHEWG23}. CoLadder names this misalignment between the programmer's goal and the generated code as the problem it addresses~\cite{DBLP:conf/uist/YenZSXZ24}. CoLadder's remedy is increasing control by generating code block by block. However, the code inside each block still comes from the same kind of model that Tambon et al.\ studied, so NPC can appear within a block, and CoLadder does not account for it. Identifying NPC is still left to the programmer, who must understand the code to notice it, which novices often cannot do. \method instead reads NPC as a sign that the learner's algorithm is underspecified and that the learner has to revise their pseudocode further. A novice will struggle to identify NPC on their own because the program runs and the tests pass. \method therefore explicitly reports each instance of NPC, so that the learner can find the underspecified parts of their algorithm and state them explicitly. An unmatched statement counts as a failed check in the same way as a failed test, and the learner resolves it by adding the missing step to their algorithm.
+
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/steptrace-ui-results.png}
+    \caption{The results panel for the session in Figure~\ref{fig:steptrace-ui}. The top row summarizes the tests and the links. The red box lists each failing test with its expected and returned values. The orange box names the statement that no step asked for. The card at the bottom names the decision that the model made and opens the exchange with the tutor.}
+    \label{fig:steptrace-results}
+\end{figure*}
+
+\section{\method}
+\label{sec:system}
+
+\subsection{Design Goals}
+\label{sec:goals}
+
+The gaps in Section~\ref{sec:related} lead to three design goals. G1 removes syntax from the learner's responsibilities. G2 and G3 address the issues raised by NPC.
+\begin{enumerate}
+    \renewcommand{\theenumi}{G\arabic{enumi}}
+    \renewcommand{\labelenumi}{\textbf{\theenumi:}}
+
+    \item \label{g1} \textbf{Learner-authored algorithm.} Block-based environments showed that syntax is separable from the rest of programming (Section~\ref{sec:rw-skills}). The learner therefore writes the algorithm as pseudocode steps, and the model writes the code.
+
+    \item \label{g2} \textbf{Statement-level NPC reporting.} Existing tools for programmers link each request to a code segment (Section~\ref{sec:rw-linking}) based only on when the code was generated. None of them checks for code that no request asked for. \method therefore links each generated statement to the step that asks for it, so that a statement with no step stands out as NPC.
+
+    \item \label{g3} \textbf{NPC as a failed check.} Unit tests judge only the program's behaviour (Section~\ref{sec:rw-tools}). A novice whose tests pass therefore has no reason to look for NPC. Novices also handle NPC poorly when they find it (Section~\ref{sec:rw-npc}). \method therefore treats NPC like a failed test. A task counts as complete only after the learner revises the pseudocode so that no NPC remains.
+\end{enumerate}
+
+\subsection{Walkthrough}
+\label{sec:walkthrough}
+In this section we offer a short walkthrough of using the interface on an example task.
+
+The learner is given the task \emph{Count even and odd numbers}. The task asks for the counts of even and odd integers in a list. Figure~\ref{fig:steptrace-ui} shows the learner's pseudocode and its Python translation. Figure~\ref{fig:steptrace-results} shows the feedback after checking this version of the algorithm.
+
+\paragraph{Writing.} The learner writes the algorithm as plain-language pseudocode in the left editor. After a pause of 1.5 seconds, an LLM translates the current steps into Python in the background and places it in the right editor. The translation continues to update as the learner develops the algorithm. In this example, the pseudocode does not initialize the counter variable. The generated Python nevertheless includes \texttt{counter = 0}, so the model supplies an operation that the learner did not specify.
+
+\paragraph{Checking.} When satisfied with the algorithm, the learner clicks \emph{Attribute and test}. \method runs the task's tests and attributes the generated Python statements to the pseudocode steps. It reports failed tests, flags statements with no supporting step as NPC, and identifies key algorithmic decisions that the model made on the learner's behalf (Section~\ref{sec:feedback}). In Figure~\ref{fig:steptrace-ui}, the status row lists five failing tests, one \emph{Model added} flag, and one model decision to explain.
+
+The learner can then hover over a code line to inspect its source. For a linked statement, \method highlights the corresponding pseudocode step in blue and quotes the source phrase. The counter initialization on line~2 has no source step and is marked \emph{Model added}. Below the editors, the learner can inspect the failed tests' expected and returned values, read the model's attribution feedback, and review the decisions that need an explanation (Figure~\ref{fig:steptrace-results}).
+
+\paragraph{Revising.} The learner revises the pseudocode in response to the feedback. Each revision produces a new translation that the learner checks again. In this example, the learner needs to specify that the counters start at~0, count the odd numbers, and return both counts. The learner must also explain to the tutor why both counters must start at~0, which is the model decision flagged in Figure~\ref{fig:steptrace-results}. The \emph{Next task} button remains locked until all tests pass, no NPC remains, and every flagged decision is resolved through the tutor interaction described in Section~\ref{sec:feedback}.
+
+\subsection{Checks and Completion}
+\label{sec:feedback}
+
+\method applies three checks after the user clicks \emph{Attribute and test}. Figure~\ref{fig:check} shows each check as one row, with the states that the check can assign. The strip at the bottom lists the three conditions that complete a task.
+
+\paragraph{Unit tests.} Each task has a small test suite. The task in Figure~\ref{fig:steptrace-ui} has five tests. A failed test tells the learner that the algorithm is wrong or incomplete, and the learner resolves it by changing the pseudocode.
+
+\paragraph{Attribution.} Attribution gives each generated statement one of two states. A \emph{linked} statement has at least one step that asks for it, and it needs no further action from the learner. A statement with no link is NPC and carries the \emph{Model added} flag. The learner resolves the flag by writing a pseudocode step that asks for the statement. A finer flag, \emph{Model added detail}, marks an operation inside a linked statement that no step asks for, such as a necessary type conversion. The learner resolves this in the same way as they resolve the \emph{Model added} flag (by amending their pseudocode). Our attribution process also reports link in the opposite direction. A pseudocode step that produced no code is marked \emph{No code}. This flag is only to inform the learner of potential redundancies in their explanation and does not block their progress.
+
+\paragraph{Model decisions.} A link shows that a step asked for a statement. It does not show who determined the content of the statement. For example, a step such as ``start some counters'' links to the initialization lines, yet the model chose the initialization value. Each task lists a few \emph{key decisions} that a correct algorithm must make, such as ``both counters start at 0''. These key decisions are the learning outcomes an instructor would want students to master from this task, so \method checks for them explicitly. For each key decision, \method determines whether a step states it, a step suggests it without specifying the content, or no step mentions it. In the second case, the statement is marked \emph{Model decided}. In the third case, the statement is NPC, as in Figure~\ref{fig:steptrace-results}.
+
+After the translation, the learner can see what decisions the model made. A learner could therefore copy the missing content into their pseudocode without considering the \textit{reason} it was placed there by the model. To ensure the novice is aware of the model's contributions, \method asks the learner to explain why that decision was necessary. A tutor model reads the answer. It accepts an answer that gives a correct reason in the learner's own words. If the learner does not provide a strong reason, it provides a hint and asks them another guiding question.
+
+\paragraph{Completion.} The \emph{Next task} button unlocks when all tests pass, no \emph{Model added} flag is left, and every raised decision is closed. Together, the three checks should make the learner aware of all aspects in the final code. Every line is one that a step asks for, and every key decision is one that the learner stated, explained, or received a reason for.
+
+\subsection{Implementation}
+\label{sec:implementation}
+
+\begin{figure*}[t]
+    \centering
+    \begin{tikzpicture}[
+            font=\sffamily\small,
+            >={Latex[length=1.5mm, width=1.3mm]},
+            % Strokes
+            flow/.style={draw=black!70, line width=0.45pt},
+            frame/.style={draw=black!45, line width=0.45pt, rounded corners=2pt},
+            hair/.style={draw=black!22, line width=0.4pt},
+            % Operations and artifacts. A shaded operation is an LLM call.
+            op/.style={flow, fill=white, rounded corners=1.5pt, align=center, inner sep=3pt, minimum height=0.62cm, minimum width=2.35cm},
+            llm/.style={op, fill=black!10},
+            artifact/.style={op, rounded corners=6pt},
+            % Lanes
+            band/.style={anchor=north west, inner sep=0pt, outer sep=0pt, minimum width=\laneW cm},
+            lanehead/.style={font=\sffamily\small\bfseries, anchor=west, inner sep=0pt},
+            % Feedback states: swatch, name, short explanation
+            sname/.style={anchor=west, inner sep=0pt},
+            sexpl/.style={anchor=west, inner sep=0pt, text=black!62},
+            swatch/.style={draw=#1, fill=#1!45, line width=0.45pt, minimum size=0.2cm, inner sep=0pt},
+            hollow/.style={draw=#1, fill=white, line width=0.7pt, minimum size=0.2cm, inner sep=0pt},
+            pics/state/.style n args={3}{code={
+                            \node[#1] at (0,0) {};
+                            \node[sname] at (0.27,0) {#2};
+                            \node[sexpl] at (\xExpl,0) {#3};
+                        }},
+        ]
+        % Shared grid (cm)
+        \def\xL{0.55}     % left edge of the lanes
+        \def\xR{17.6}     % right edge of the lanes
+        \def\laneW{17.05} % \xR - \xL
+        \def\xHead{0.75}  % lane headings
+        \def\xSep{2.95}   % rule after the headings
+        \def\xPa{4.4}     % first process column
+        \def\xPb{7.2}     % second process column
+        \def\xRule{8.8}   % rule before the feedback
+        \def\xSw{9.1}     % feedback swatches
+        \def\xExpl{2.75}  % offset from a swatch to its explanation
+        \def\dy{0.4}      % pitch of the feedback rows
+
+        % Translation
+        \node[artifact, anchor=west] (pseudo) at (\xSep+0.1,0) {Learner's pseudocode};
+        \node[llm, right=0.7cm of pseudo] (translate) {LLM translation};
+        \node[artifact, right=0.7cm of translate] (python) {Generated Python};
+        \draw[flow, ->] (pseudo) -- (translate);
+        \draw[flow, ->] (translate) -- (python);
+
+        % Legend
+        \node[llm, rounded corners=0.8pt, minimum width=0.42cm, minimum height=0.26cm, inner sep=0pt, anchor=west] (legendA) at (13.75,0.2) {};
+        \node[sname] at ($(legendA.east)+(0.15,0)$) {LLM operation};
+        \node[op, rounded corners=0.8pt, minimum width=0.42cm, minimum height=0.26cm, inner sep=0pt, anchor=west] (legendB) at (13.75,-0.2) {};
+        \node[sname] at ($(legendB.east)+(0.15,0)$) {Deterministic operation};
+
+        % Lanes and completion strip
+        \node[band, minimum height=1.9cm] (A) at (\xL,-1.2) {};
+        \node[band, minimum height=1.5cm] (D) at (A.south west) {};
+        \node[band, minimum height=1.1cm] (T) at (D.south west) {};
+        \node[band, minimum height=0.66cm] (S) at ($(T.south west)+(0,-0.35)$) {};
+        \begin{scope}[on background layer]
+            \begin{scope}
+                \clip[rounded corners=2pt] (A.north west) rectangle (T.south east);
+                \fill[flagLinked!7] (A.north west) rectangle (A.south east);
+            \end{scope}
+            \draw[hair] (A.south west) -- (A.south east);
+            \draw[hair] (D.south west) -- (D.south east);
+            \draw[hair] (\xSep,0 |- A.north) -- (\xSep,0 |- T.south);
+            \draw[frame] (A.north west) rectangle (T.south east);
+        \end{scope}
+        \node[lanehead] at (\xHead,0 |- A.center) {Attribution};
+        \node[lanehead] at (\xHead,0 |- D.center) {Model decisions};
+        \node[lanehead] at (\xHead,0 |- T.center) {Unit tests};
+
+        % Attribute and test starts the checks on the pseudocode and the Python
+        \coordinate (join) at ($(pseudo.south)!0.5!(python.south)+(0,-0.28)$);
+        \draw[flow] (pseudo.south) |- (join) -| (python.south);
+        \draw[flow, ->] (join) -- (join |- A.north);
+        \node[anchor=west, inner sep=0pt] at ($(join)!0.5!(join |- A.north)+(0.15,-0.02)$)
+        {\textit{Attribute and test} \textcolor{black!62}{starts three checks}};
+
+        % Attribution
+        \node[llm] (split) at (\xPa,0 |- A.center) {Split steps\\into chunks};
+        \node[llm] (link) at (\xPb,0 |- A.center) {Link code\\to chunks};
+        \draw[flow, ->] (split) -- (link);
+        \coordinate (Alist) at (\xSw,0 |- A.center);
+        \pic at ($(Alist)+(0,1.5*\dy)$) {state={swatch=flagLinked}{Linked}{code supported by a pseudocode chunk}};
+        \pic at ($(Alist)+(0,0.5*\dy)$) {state={swatch=flagAdded}{Model added}{code with no supporting chunk}};
+        \pic at ($(Alist)+(0,-0.5*\dy)$) {state={swatch=flagAdded}{Model added detail}{unsupported operation in a linked statement}};
+        \pic at ($(Alist)+(0,-1.5*\dy)$) {state={hollow=flagAdded}{No code}{chunk with no generated code}};
+        \draw[frame] ($(\xRule,0 |- A.center)+(0,2*\dy-0.06)$) -- ($(\xRule,0 |- A.center)+(0,-2*\dy+0.06)$);
+        \draw[flow, ->] (link.east) -- (\xRule,0 |- link.east);
+
+        % Model decisions
+        \node[artifact] (keys) at (\xPa,0 |- D.center) {Key decisions\\of the task};
+        \node[llm] (classify) at (\xPb,0 |- D.center) {Classify each\\decision};
+        \draw[flow, ->] (keys) -- (classify);
+        \coordinate (Dlist) at (\xSw,0 |- D.center);
+        \pic at ($(Dlist)+(0,\dy)$) {state={swatch=flagNeutral}{Stated}{a step gives the content}};
+        \pic at (Dlist) {state={swatch=flagDecided}{Model decided}{a step leaves it open}};
+        \pic at ($(Dlist)+(0,-\dy)$) {state={swatch=flagAdded}{Model added}{no step mentions it}};
+        \draw[frame] ($(\xRule,0 |- D.center)+(0,1.5*\dy-0.06)$) -- ($(\xRule,0 |- D.center)+(0,-1.5*\dy+0.06)$);
+        \draw[flow, ->] (classify.east) -- (\xRule,0 |- classify.east);
+        % The two raised states open the tutor exchange
+        \node[llm, minimum width=1.75cm] (tutor) at ($(Dlist)+(7.5,-0.5*\dy)$) {Tutor\\asks why};
+        \draw[flow] ($(Dlist)+(5.3,0)$) -- ++(0.15,0) |- ($(Dlist)+(5.3,-\dy)$);
+        \draw[flow, ->] ($(Dlist)+(5.45,-0.5*\dy)$) -- node[above, inner sep=2pt, text=black!62] {raised} (tutor.west);
+
+        % Unit tests
+        \node[artifact] (tests) at (\xPa,0 |- T.center) {Task tests};
+        \node[op] (run) at (\xPb,0 |- T.center) {Run tests};
+        \draw[flow, ->] (tests) -- (run);
+        \coordinate (Tlist) at (\xSw,0 |- T.center);
+        \pic at ($(Tlist)+(0,0.5*\dy)$) {state={swatch=flagNeutral}{Passed}{returned value equals the expected value}};
+        \pic at ($(Tlist)+(0,-0.5*\dy)$) {state={swatch=flagFailed}{Failed}{different value, error, or timeout}};
+        \draw[frame] ($(\xRule,0 |- T.center)+(0,\dy-0.06)$) -- ($(\xRule,0 |- T.center)+(0,-\dy+0.06)$);
+        \draw[flow, ->] (run.east) -- (\xRule,0 |- run.east);
+
+        % Completion
+        \node[lanehead] at (\xHead,0 |- S.center) {Complete when};
+        \node[sname] (c1) at (\xSep+0.4,0 |- S.center) {All tests pass};
+        \node[sname, right=0.8cm of c1] (c2) {No \textit{Model added} lines or details};
+        \node[sname, right=0.8cm of c2] (c3) {Every raised decision is resolved};
+        \coordinate (stripEnd) at ($(c3.east |- S.center)+(0.4,0)$);
+        \draw[frame] (S.north west) rectangle (stripEnd |- S.south);
+        \draw[hair] (\xSep,0 |- S.north) -- (\xSep,0 |- S.south);
+        \foreach \a/\b in {c1/c2, c2/c3}
+        \draw[hair] ($(\a.east)!0.5!(\b.west) + (0,0.33)$) -- ++(0,-0.66);
+        \node[op, line width=0.8pt, font=\sffamily\small\bfseries, anchor=east] (next) at (\xR,0 |- S.center) {Next task unlocked};
+        \draw[flow, ->] (stripEnd) -- (next.west);
+
+        % Revision loop
+        \draw[flow, ->] (S.west) -- ++(-0.4,0) |- (pseudo.west);
+        \coordinate (loop) at ($(0.15,0 |- pseudo.west)!0.5!(pseudo.west)$);
+        \node[anchor=south, inner sep=2.5pt] at (loop) {Revise pseudocode};
+        \node[anchor=north, inner sep=2.5pt] at (loop) {and check again};
+    \end{tikzpicture}
+    \caption{The check process. An LLM translates the learner's pseudocode into Python, and \emph{Attribute and test} starts three checks. Each row is one type of check. Shaded operations are LLM calls, so their flags are judgments of the model. The learner completes a loop of writing and revising until the three conditions are met.}
+    \label{fig:check}
+\end{figure*}
+
+\method is a web application with a React front end and a Python backend built with FastAPI. All LLM calls use the same hosted model, OpenAI's GPT-6 Luna~\cite{gpt6luna}.
+
+\paragraph{Translation.} The front end sends the pseudocode to the backend 1.5 seconds after the learner's last keystroke. In an early version, the translator also received the task description, and it wrote a complete solution from a single unfinished step. The translator therefore now receives only the learner's steps and the function's parameters, under a neutral function name. Its instructions ask for one statement per step where possible, for the code to use the learner's variable names, and for a faithful translation of each step, even when the step looks wrong.
+
+\paragraph{Attribution.} One step can hold several operations. Step~2 in Figure~\ref{fig:steptrace-ui} holds a condition and an update. The backend therefore first asks the LLM to split each step into \emph{chunks}. The three steps in Figure~\ref{fig:steptrace-ui} give four chunks. A second call receives the task, the chunks, and the numbered code lines. For each line, the model returns the chunks that asked for it, or none. A line with no chunk is NPC. For a linked line, the same call also lists each operation that no chunk asked for. These operations carry the \emph{Model added detail} flag. A chunk that no line implements is marked \emph{No code}. One further call gives each \emph{No code} chunk a cause, for example that another step already asks for the operation. This attribution is a self-report by the model. Prior work shows that such self-reports are not always faithful~\cite{DBLP:conf/nips/TurpinMPB23,DBLP:conf/iclr/MattonNGK25}. We therefore treat the attribution as a proof of concept. Section~\ref{sec:future} describes how a technical evaluation would measure its accuracy.
+
+\paragraph{Decisions and tutor.} Each task file stores its key decisions, with the content that a step must state and a reference reason for each. One call per check classifies each decision as stated, vague, missing, or absent from the code. The backend then aligns the result with the links, so a decision whose lines have no link counts as missing.
+
+\paragraph{Testing.} The backend runs the generated function on the task's tests in a separate process with a five-second limit.
+
+\paragraph{Model choice.} We first ran Qwen3.5 models with 0.8B and 4B parameters~\cite{qwen3.5} locally through Ollama~\cite{ollama}. These models responded quickly, but their output quality was insufficient for the prototype. We therefore use OpenAI's hosted GPT-6 Luna~\cite{gpt6luna}. This was slower, but its output quality enabled us to test the workflow end-to-end. Checking the pseudocode takes up to four model calls in sequence. For the first 236 translation calls in our log, the median latency was 2.2\,s.
+
+
+\section{Informal Evaluation}
+\label{sec:evaluation}
+
+\method is designed for novice programmers. We did not have access to novices during this project, so we recruited experienced programmers instead. These participants already possess the skills that \method aims to develop. Their sessions therefore cannot show whether the tool improves learning. Experience does, however, permit two judgments that a novice cannot make. An experienced programmer can read the generated Python and can therefore tell when the attribution or a tutor question is wrong. An experienced programmer can also judge the tool against their own experience of learning to program.
+
+% Evidence: ../study/session-notes.md and the five Google Form responses.
+% ../study/plot_ratings.py holds the ratings and draws Figure fig:ratings.
+
+\paragraph{Participants and procedure.} Five participants took part in person. All reported more than three years of programming experience. Three used AI tools for coding most days, and two used them most weeks. We first gave each participant a short explanation of the system's goal and motivation, and of the UI elements. Each participant then worked on the same two tasks: \emph{Count even and odd numbers} and \emph{Sum the positive numbers}. They wrote pseudocode in natural language and interacted with the model's feedback. After using the tool, all five completed a questionnaire containing six statements rated on a five-point agreement scale and an open comment field. The statements concerned the visibility of omissions, completion requirements, code comprehension, explanations of model decisions, trust in the feedback, and the tool's perceived value for beginners. The findings below draw on session notes and questionnaire results.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/questionnaire-ratings.pdf}
+    \caption{Questionnaire ratings from the five participants. Each row is one statement, and each segment gives the number of participants who chose that rating. The bars are centred on the neutral rating. No participant chose \emph{disagree} or \emph{strongly disagree}.}
+    \label{fig:ratings}
+\end{figure*}
+
+\paragraph{Ratings.} Figure~\ref{fig:ratings} shows the ratings for the six statements. All five participants agreed that the \emph{Model added} tag showed what their steps left out, that explaining a decision helped them understand the problem, and that the tool would have helped them when they first learned to code. P2 wrote, ``I really liked it. I wish I had this when I was learning how to code.'' Each of the three neutral ratings came from a participant who raised a related objection, and the paragraphs below report these objections.
+
+\paragraph{Writing pseudocode.} Participants varied in how they expressed their algorithms. Some used natural-language descriptions, and others wrote instructions that closely resembled code. Some compressed a whole algorithm into one or two lines. P2 did not separate the steps with newlines, and P3 wrote the second task in a single line. We observed that more concrete pseudocode generally allowed for better attribution, although this relationship was not measured systematically. In P2's session, we also noted that the model generated more code than expected early in the interaction. P1 used a mixture of Farsi and English during the interaction. The multilingual input did not affect the system's efficacy.
+
+\paragraph{Discovering and interpreting links.} Some participants discovered the hover links without needing prompting and expressed surprise when they appeared. Others needed guidance to try them. Generally participants found the links useful for connecting their pseudocode to the Python but as they were experienced coders, this was a skill they possessed before using the tool. P5 rated the links neutral. P5 commented that the links were only matched highlights and that a reader who could not already read Python would not learn the syntax from them. P5 suggested a short explanation with each link.
+
+\paragraph{Attribution and tutor feedback.} Our participants could read the generated Python, so their trust in the links is an expert judgment of the attribution. Four of the five participants agreed that they trusted the links and tags, and P1 was neutral (Figure~\ref{fig:ratings}). No participant reported a link to a wrong step. The objections instead concerned flags on operations that participants considered implied by their pseudocode. P1 noted an overly strict attribution judgment and a redundant tutor question, and suggested that a more capable model generate the questions. P1 also commented that the system could be more relaxed about input set-up and return steps. P4 objected to the same strictness: they considered some operations implicit in their pseudocode and felt that these operations should not be marked as model added. These responses show that our experienced coders did not always agree with how explicitly an algorithmic operation needed to be stated. In our opinion, a novice should state even the simplest operations. Our study cannot test this opinion.
+
+\paragraph{Completion requirements.} Four of the five participants agreed that a task should count as done only when their steps explain all of the code, and P4 was neutral. Similar to P1, P2 described the tutor questions as ``a little stupid'', but supported preventing the learner from proceeding until the requirements were met. Their feedback distinguishes support for the completion requirement from satisfaction with the questions used to enforce it. They also suggested offering additional questions of a similar style on demand and tracking learning habits over time.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Reflection.} Participants found it useful to see how their steps related to the generated code (Section~\ref{sec:evaluation}). Some disliked how strictly the system attributed code, yet four of five still agreed that a learner should amend their pseudocode until it accounts for all the code. The two central ideas of \method, the links and the completion requirement, therefore held up with experienced programmers.
+
+\paragraph{Implied operations.} The sessions also changed our understanding of NPC. P1 and P4 objected to flags on operations that they considered implicit in their steps (Section~\ref{sec:evaluation}). Sometimes a participant wrote a step and knew which code it should produce, but the system still marked the code as \emph{Model decided}. In these cases the participant was aware of the correct code, so the flag gave them no new information. A flag is useful only when it marks an operation that the learner did not think about. A tool that reports NPC must therefore distinguish between what a learner implies and what the learner did not think about. P1, for example, wanted the system to be more relaxed about including return steps. An experienced programmer who leaves out a return step implies it. A novice who leaves out the same step may not have thought about what the function must return. Both produce the same pseudocode. The difference lies in what each learner knows. The tool can only see the pseudocode. We set up \method to be strict: it flags every operation that no step states. It therefore also flags operations that the learner thinks they implied, as P1 and P4 found. A lenient tool would accept unstated operations as implied. It would therefore hide the gaps that the tool was built to identify. A change of strictness thus exchanges one error for the other. \method currently relies only on the LLM's judgment to decide when a step states an operation, and this decision has no definition. Researchers need such a definition before NPC detection can be evaluated or compared across tools. Any tool that tries to report NPC must make the same decision. We therefore consider defining this distinction as a hard and fundamental research problem.
+
+\paragraph{Implications.} Paired highlighting shows which step produced a line, but it does not explain the line. Designers of similar tools should therefore pair each link with a short explanation, as P5 suggested. Participants also disagreed with the system about how explicit a step must be. A fixed level of strictness therefore cannot suit every user, and we suggest an adjustable setting that is linked to prompts with different levels of strictness. This setting lets each user choose between the two errors described above. Several participants wrote a whole algorithm in one or two lines, and more concrete pseudocode was attributed better. The interface should therefore guide learners to decompose their algorithm into more steps if it detects that they are compressing it too much.
+
+\paragraph{Use without programming knowledge.} Algorithm exercises that are common in computing science education ask the solver to decompose a problem, to state each constraint precisely, and to handle edge cases. These skills do not depend on a programming language. However, a solver must write code to attempt an exercise and to check a solution against its tests. People who cannot program therefore cannot use these exercises. In \method, the learner states the algorithm in plain language, and the model writes the code that the tests run. After the study sessions, one person with no programming experience (N1) used \method informally. N1 worked on the same two tasks as the other participants. N1 passed all tests and resolved every flag in both tasks, needing only one revision on the second task. Though they did not know the capabilities of Python, N1 still decomposed the problem into a sequence of atomic steps that could be translated to Python. N1 could not read the generated Python, so N1 relied on the unit test results to identify the gaps in their algorithm. This session suggests that \method can make algorithm exercises available to people who do not program. These people could then use the exercises to practice problem-solving rather than programming. One informal session cannot show that N1 learned anything. A study with non-programmers must test this use.
+
+\paragraph{Limitations.} No novice took part in our preliminary evaluation, and both tasks were short introductory exercises. We therefore could not test our main goal: that people learn with \method. The sessions provide observations about interaction and perceived usefulness only. The attribution relies on the model's own report of which step produced which line (Section~\ref{sec:implementation}). Our only evidence for its attribution quality is the judgment of five experienced programmers. This judgment is not a measurement of accuracy.
+
+\section{Future Work}
+\label{sec:future}
+
+\paragraph{Distinguishing implied operations.} The pseudocode alone does not show whether a learner implied an operation or did not think about it (Section~\ref{sec:discussion}). A tool therefore needs other evidence about the learner. One source of evidence is the learner's history. An operation that the learner stated in earlier tasks is more likely to be implied in a later task. P2 suggested that the tool track learning habits over time (Section~\ref{sec:evaluation}). Such a record would supply this history. A second source is a question to the learner. The tool could ask about an unstated operation before it raises a flag. Both directions first need a definition of when a step states an operation. A first study could ask instructors to label the operations that a step implies and could measure how often they agree.
+
+\paragraph{Lessons for similar projects.} Our sessions exposed problems that we had not anticipated: tutor questions that participants found weak, flags that they found too strict, and pseudocode styles that varied more than we expected. These sessions therefore showed us what to improve in the tool before we test whether it helps people learn. In general, a few preliminary sessions allow several iterations on a tool before the main study. We therefore advise researchers who build similar tools to run user tests in rounds. This advice concerns how to develop such a tool. For lessons on its design, Section~\ref{sec:discussion} recommends that a tool pair each link with a short explanation, let users adjust how strict the flags are, guide learners to split compressed pseudocode into more steps, and rigorously identify the threshold for NPC.
+
+\paragraph{Improving the tool.} P1 and P2 both criticized the tutor questions, so a more capable model should generate and judge them. For a fully built learning tool, the two features that P2 suggested (Section~\ref{sec:evaluation}) would also be valuable additions. Finally, paired highlighting is only one way that our work displayed a link. Future versions can devise other mechanisms to compare against.
+
+\paragraph{Formal evaluation.} A formal study should recruit novices and compare \method with a baseline learning tool. It should measure their learning outcomes and how they feel while they use each tool. A second comparison should give the same task to learners who write pseudocode in \method and to learners who write Python directly. We would then compare the experience of using either tool.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+\method requires a learner to account for every statement that a model writes on their behalf. Experienced programmers supported both the pseudocode-code links and this additional completion requirement. Their objections concerned operations that they considered implied. A learner can leave out an operation because they imply it or because they did not think about it. In these cases, they write the same pseudocode. A tool that reports NPC therefore cannot separate these cases from the pseudocode alone. We consider this the central open problem for such tools and suggest it as a problem for future research. Because the model writes the code, \method may let people who cannot program still utilize the large corpus of coding problems to practice their algorithmic thinking. A formal study with novices and non-programmers must test whether either group improves its algorithmic thinking.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

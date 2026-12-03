@@ -1,5 +1,6 @@
 """StepTrace backend. Run: uvicorn main:app --reload --port 8000"""
 import ast
+from typing import List
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,6 +8,7 @@ from pydantic import BaseModel
 
 import attribution
 import chunks
+import decisions
 import llm
 import runner
 import tasks
@@ -25,6 +27,19 @@ class CheckIn(BaseModel):
     task_id: str
     pseudocode: str
     code: str
+
+
+class Turn(BaseModel):
+    role: str  # "learner" or "tutor"
+    text: str
+
+
+class ExplainIn(BaseModel):
+    task_id: str
+    decision_id: str
+    pseudocode: str = ""
+    code: str = ""
+    messages: List[Turn]
 
 
 def _task(task_id):
@@ -90,10 +105,29 @@ def do_check(body: CheckIn):
     except llm.ModelError as e:
         raise HTTPException(502, str(e))
     results = runner.run_tests(body.code, task)
+    decision_list = decisions.check(task, body.pseudocode, body.code, attr)
+    # base_done: tests and attribution. An open decision (vague or missing) is closed in the front end, when the
+    # tutor accepts the learner's explanation, so `done` here is the state before any explanation.
+    base_done = all(r["passed"] for r in results) and not attr["orphans"] and not attr["details"]
     # Map each failing test to the steps whose statements ran it: v1 reports steps of unmatched code only.
     return dict(tests=results, tests_passed=sum(r["passed"] for r in results), tests_total=len(results),
-                attribution=attr,
-                done=all(r["passed"] for r in results) and not attr["orphans"] and not attr["details"])
+                attribution=attr, decisions=decision_list, base_done=base_done,
+                done=base_done and not any(d["status"] in decisions.OPEN for d in decision_list))
+
+
+@app.post("/api/explain")
+def do_explain(body: ExplainIn):
+    """The learner explains why a decision the model made is necessary; a tutor model accepts or gives a hint."""
+    task = _task(body.task_id)
+    try:
+        return decisions.judge(task, body.decision_id, body.pseudocode, body.code,
+                               [(m.role, m.text) for m in body.messages])
+    except KeyError:
+        raise HTTPException(404, f"unknown decision {body.decision_id}")
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    except llm.ModelError as e:
+        raise HTTPException(502, str(e))
 
 
 # Serve the built front end (app/frontend/dist) when it exists, so one process runs the whole app.

@@ -3,19 +3,25 @@ import re
 
 import llm
 
-# The real function name (e.g. count_even_odd) describes the whole task, and a small model
-# then emits a memorised solution instead of translating the steps written so far.
-# The model sees a neutral name; the real name is restored afterwards.
+# The model does not see the task. With the task in view it wrote the whole solution from one unfinished
+# step (user testing, 2026-11-26). The real function name (e.g. count_even_odd) describes the task too,
+# so the model sees a neutral name and the real name is restored afterwards.
+# The model may still add code that the written steps need (a start value, a return): that is the
+# non-prompted code the attribution pass and the decision check flag.
 NEUTRAL_NAME = "solve"
 
 SYSTEM = """You translate a learner's pseudocode into Python 3 as the learner writes it.
 The learner is still writing. The steps you receive are the steps written so far, and more steps will follow later.
 Rules:
 - Define exactly the function named in the signature. No other top-level code, no imports, no main block, no prints.
-- Translate every step written so far, in the order given. Each step produces at least one Python statement.
-- Keep one Python statement per pseudocode step where possible, and keep the learner's variable names.
+- Translate every step written so far.
+- Keep one Python statement per pseudocode step where possible, and keep the user's variable names.
 - A step like "if X, do Y" is a branch with its body: write the `if` header and Y inside it.
 - Only when a step opens a loop or a branch and nothing in the steps so far says what goes inside it, write `pass` as its body.
+- A step that only defines or names the function ("define a function that takes a list") is the def line itself: write no extra statement for it.
+- The output must always be valid Python 3 that compiles.
+- Translate each step as it is written, even when it looks wrong.
+- You may add code that no step asks for where you judge that the function needs it.
 - Output only the Python code. No explanation, no comments, no markdown.
 
 Example 1. Signature: def total_length(words):

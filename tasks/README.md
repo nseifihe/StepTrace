@@ -15,6 +15,7 @@ Run `python3 validate.py` to check that every reference solution passes its own 
 | `reference_pseudocode` | A complete step list that, when translated, produces zero orphan statements. Indentation marks loop and branch bodies. |
 | `reference_solution` | Python that passes all tests. Used by `validate.py` and as a sanity target for the translator. |
 | `omission_hooks` | For the attribution-accuracy evaluation: which reference step is the `branch`, `edge_case`, and `initialization` to drop. `null` when the task has no natural step of that kind. |
+| `key_decisions` | The decisions that matter in this task (two or three). On *Attribute and test* the app checks who made each one, the learner or the model. `decision` and `question` are shown to the learner. `must_state` tells the checking model what content a step must give to count as stated. `why` is the reference reason for the tutor that judges the learner's explanation. `must_state` and `why` stay on the server. A decision names an idea, not a line, so another correct algorithm is not penalised. |
 
 ## Tasks
 

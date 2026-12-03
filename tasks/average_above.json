@@ -92,5 +92,21 @@
     "branch": "if the number is greater than the threshold",
     "edge_case": "if count is 0, return 0.0",
     "initialization": "set count to 0"
-  }
+  },
+  "key_decisions": [
+    {
+      "id": "count_them",
+      "decision": "The algorithm counts how many numbers are above the threshold",
+      "must_state": "a count of the numbers above the threshold, which is later used to divide the total. A step that only says 'return the average' is vague.",
+      "question": "Why does the algorithm need a count as well as a total?",
+      "why": "An average is the total divided by how many numbers were added. The count must cover only the numbers above the threshold, not the whole list."
+    },
+    {
+      "id": "none_above",
+      "decision": "When no number is above the threshold, the function returns 0.0",
+      "must_state": "what is returned when no number is above the threshold: 0.0",
+      "question": "Why must the algorithm handle the case where no number is above the threshold?",
+      "why": "With no number above the threshold the count is 0, and a division by 0 fails. The task says to return 0.0 in that case, so the check must come before the division."
+    }
+  ]
 }

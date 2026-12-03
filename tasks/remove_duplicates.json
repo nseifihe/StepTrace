@@ -102,5 +102,21 @@
     "branch": "if the item is not in seen",
     "edge_case": null,
     "initialization": "create an empty set called seen"
-  }
+  },
+  "key_decisions": [
+    {
+      "id": "only_if_not_seen",
+      "decision": "An item is added to the result only if it was not seen before",
+      "must_state": "the test that an item was not seen before (or is not in the result yet), made before the item is added",
+      "question": "Why does the algorithm test 'not seen before' before it adds an item?",
+      "why": "The result must hold each item once. The test stops a second copy from being added, and adding an item at its first sighting keeps the original order."
+    },
+    {
+      "id": "remember_seen",
+      "decision": "Each item that is added is also recorded as seen",
+      "must_state": "that an item is recorded as seen when it is added (in a set or list of seen items). A step that mentions seen items but never adds to them is vague.",
+      "question": "Why must the algorithm record each item when it adds it?",
+      "why": "The 'not seen before' test works only if the algorithm remembers what it has already added. Without the record every item looks new, and the duplicates stay."
+    }
+  ]
 }

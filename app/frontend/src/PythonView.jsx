@@ -25,8 +25,10 @@ function renderCode(text, parts) {
  * (`chunks`, `steps`; `step` is "task" for the def line, else the first step or null).
  * Consecutive unlinked lines are grouped into one amber block. Hovering a line highlights its source steps and chunks.
  * A linked statement's `parts` with asked=false are model-added details, marked inside the line by column span.
+ * `decisionMarks` (line number -> key decision) marks linked lines whose content the model decided, because the
+ * step behind them is vague. `focusLines` are the lines of the decision card under the pointer.
  */
-export default function PythonView({ code, attribution, stale, hoveredSteps, onHoverStatement, error }) {
+export default function PythonView({ code, attribution, stale, hoveredSteps, onHoverStatement, decisionMarks, focusLines, error }) {
   const [hoverLine, setHoverLine] = useState(null)
   const lines = (code || '').replace(/\n$/, '').split('\n')
 
@@ -65,11 +67,14 @@ export default function PythonView({ code, attribution, stale, hoveredSteps, onH
     else blocks.push({ orphan, sid: s?.id, rows: [{ n, text, s }] })
   })
 
+  const markOf = (n) => (!stale && decisionMarks ? decisionMarks.get(n) : null)
   const hovered = hoverLine ? byLine.get(hoverLine) : null
   const hoveredDetails = flaggedParts(hovered, hoverLine)
+  const hoveredMark = hoverLine ? markOf(hoverLine) : null
   const tip = hovered && !stale ? (
     hovered.step === 'task' ? { cls: 'amber', t1: 'From the task', t2: 'The function signature comes from the task, not from a step.' }
     : !(hovered.chunks && hovered.chunks.length) ? { cls: 'amber', t1: 'Model added', t2: hovered.reason || 'No pseudocode step asks for this line.' }
+    : hoveredMark ? { cls: 'purple', t1: `From step ${hovered.steps.join(', ')}, but the model decided`, t2: hoveredMark.message || hoveredMark.decision }
     : hoveredDetails.length ? { cls: 'amber', t1: `From step ${hovered.steps.join(', ')}, with a model-added detail`,
         t2: hoveredDetails.map((p) => `${p.text} — ${p.reason || 'No step asks for this operation.'}`).join('\n') }
     : { cls: '', t1: `From step ${hovered.steps.join(', ')}`, t2: hovered.chunks.map((id) => `${id}: ${chunkText(id) || ''}`).join('\n') }
@@ -80,6 +85,8 @@ export default function PythonView({ code, attribution, stale, hoveredSteps, onH
 
   const rowCls = (n, s) => {
     const c = ['row', 'clickable']
+    if (markOf(n)) c.push('decided')
+    if (!stale && focusLines && focusLines.includes(n)) c.push('focus')
     if (hoverLine === n) c.push('hover')
     else if (!stale && isLinkedTo(s)) c.push('linked')
     return c.join(' ')
@@ -101,7 +108,9 @@ export default function PythonView({ code, attribution, stale, hoveredSteps, onH
         return (
           <div key={n} className={rowCls(n, s)} onMouseEnter={() => enter(n, s)} onMouseLeave={leave}>
             <span className="ln">{n}</span><span className="code">{renderCode(text, details)}</span>
-            {details.length > 0 && <span className="tag-model">Model added detail</span>}
+            {markOf(n)
+              ? <span className="tag-model decided">Model decided</span>
+              : details.length > 0 && <span className="tag-model">Model added detail</span>}
           </div>
         )
       }))}

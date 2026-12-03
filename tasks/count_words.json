@@ -78,5 +78,21 @@
     "branch": "otherwise set its count to 1",
     "edge_case": "convert the text to lowercase",
     "initialization": "create an empty dictionary called counts"
-  }
+  },
+  "key_decisions": [
+    {
+      "id": "ignore_case",
+      "decision": "The text is made lowercase before the words are counted",
+      "must_state": "that uppercase and lowercase are treated the same, for example by converting the text to lowercase",
+      "question": "Why is the text converted to lowercase before the words are counted?",
+      "why": "The task treats uppercase and lowercase as the same word. 'The' and 'the' are different strings, so they would get separate entries unless the case is made the same first."
+    },
+    {
+      "id": "first_time_one",
+      "decision": "A word that is seen for the first time gets the count 1",
+      "must_state": "what happens for a word that is not in the dictionary yet: its count is set to 1. A step that only says to count or update the word is vague.",
+      "question": "Why does a word that is seen for the first time need its own case?",
+      "why": "Adding 1 needs a count that already exists. A new word has no count in the dictionary yet, so reading it fails. The algorithm must set the count to 1 for a new word."
+    }
+  ]
 }

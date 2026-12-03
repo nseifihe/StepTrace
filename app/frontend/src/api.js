@@ -17,4 +17,6 @@ export const api = {
   task: (id) => request(`/api/tasks/${id}`),
   translate: (task_id, pseudocode) => post('/api/translate', { task_id, pseudocode }),
   check: (task_id, pseudocode, code) => post('/api/check', { task_id, pseudocode, code }),
+  explain: (task_id, decision_id, pseudocode, code, messages) =>
+    post('/api/explain', { task_id, decision_id, pseudocode, code, messages }),
 }

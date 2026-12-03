@@ -1,0 +1,164 @@
+\documentclass[sigconf,nonacm]{acmart}
+% nonacm: removes ACM copyright/permission block (course paper, not a submission)
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xspace}
+
+\newcommand{\method}{StepTrace\xspace}
+
+\begin{document}
+
+\title{\method: Teaching Algorithmic Thinking by Attributing LLM-Generated Code to Pseudocode}
+
+\author{Nima Seifi}
+\email{nseifihe@cs.sfu.ca}
+\affiliation{%
+  \institution{Simon Fraser University}
+  \city{Burnaby}
+  \country{Canada}
+}
+
+\begin{abstract}
+
+  As code authoring tasks are increasingly delegated to LLMs, programming education should emphasize algorithmic thinking and code comprehension over code authoring. Current LLM usage may inhibit these learning outcomes as models may fill in logic the learner never specified, and learners can accept the result without ever confronting what was added. We present \method, a programming environment where learners write plain-language algorithms that an LLM translates into executable Python in real time. \method also links each generated statement to the pseudocode step it implements and flags generated code that no step requested. Our contributions are a web-based prototype of \method and an informal study with five experienced programmers.
+
+\end{abstract}
+
+
+
+\maketitle
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/steptrace-ui-model-added.png}
+  \caption{The \method interface. Python code updates in real time as the learner writes pseudocode, and clicking \emph{Attribute and test} initiates the final checks. Hovering over a code line highlights the source pseudocode step in blue. In the example, no step gives the counter a start value. The system therefore marks the line \texttt{counter = 0} as added by the model.}
+  \label{fig:steptrace-ui}
+  % \begin{description}
+  %   \item[Pseudocode editor] Learners write their algorithm in plain language. Each step is a separate line, and the model translates it into Python in real time.
+  %   \item[Python editor] The model's translation of the pseudocode is displayed here.
+  %   \item[Attribute and test] This button triggers the attribution and test checks. Each generated statement is linked to the pseudocode step it implements, and statements that implement behaviour that no step asked is highlighted in orange.
+  % \end{description}
+\end{figure*}
+
+\section{Introduction}
+
+% P1: problem context and motivation
+Introductory programming has traditionally treated code writing as the central skill, and much of a novice's effort goes into learning syntax. Denny et al.\ found that students struggled to produce syntactically correct code even for short exercises~\cite{DBLP:conf/iticse/DennyLTH11}. LLMs can now solve introductory exercises directly from the problem description~\cite{DBLP:conf/ace/Finnie-AnsleyDB22,DBLP:conf/iticse/Prather00BACKKK23}, which weakens the case for syntax fluency as the primary learning goal. Instructors have begun to respond by re-weighting learning outcomes toward problem decomposition, testing, and reading code~\cite{DBLP:journals/cacm/DennyPBFHLLRSS24,DBLP:conf/iticse/VadapartyZSPAB024}. These new learning outcomes rely on two abilities: devising and understanding an algorithm, and judging whether an implementation realizes it~\cite{DBLP:conf/sigcse/00010PLABR24,Keuning2024}. Poitras et al.\ observed that when learners had access to AI tools in a CS1 course, the learners primarily used AI to translate their subgoals into code~\cite{DBLP:conf/sigcse/PoitrasCS24}. Kerslake et al.\ and Reeves et al.\ argue that this division lets learners spend their effort on problem solving while letting AI handle the language syntax~\cite{Kerslake2024,Reeves2025}.
+
+Delegating translation can leave learners with working code whose specific implementation decisions they never made and may not understand. In an observational study, Prather et al.\ found that some struggling students incorporated LLM-generated code without maintaining a clear understanding of their own solution~\cite{DBLP:conf/icer/PratherR0MRBKWB24}. Zi et al.\ found that beginner programmers struggled to predict the behaviour of LLM-generated implementations even when they understood the corresponding natural-language descriptions~\cite{DBLP:conf/sigsoft/ZiLGAF25}. This indicates a gap between the algorithm a learner expresses and the code the model produces. Tambon et al.\ identify this as a distinct bug category in LLM-generated code, ``non-prompted consideration,'' where the model implements behaviour the prompt never requested~\cite{DBLP:journals/ese/TambonDNKDA25}. We refer to such code more generally as non-prompted code (NPC) rather than Tambon et al.'s non-prompted \textit{consideration}. Together, these findings raise a concern that learners can obtain working solutions while remaining unaware of implementation decisions the model made on their behalf. Noticing this is hard because novices struggle to tell which part of a prompt produced which part of the code~\cite{DBLP:conf/uist/YenZSXZ24,DBLP:conf/uist/ZhangSXWZQY25}.
+
+These concerns motivate our work: how should we design an LLM-assisted programming environment to help learners identify which implementation decisions follow from their own algorithm, and which were supplied by the model? Our design goal is to make the learner accountable for every line of code they submit.
+% P2: expected results: what it is, what it does, how it is built; 
+
+We present \method, a pseudocode-first programming environment that treats attribution as a second correctness criterion alongside unit tests. \textbf{1.} Learners first write their algorithm as plain-language pseudocode steps. \textbf{2.} The model then generates the implementation. \textbf{3.} Finally, the system analyses the generated code and links each statement back to the step it implements. Code that no step accounts for is highlighted as something the model added on its own. We take this as an indicator of gaps in the learner's decomposition. Tests check whether the generated program behaves correctly; attribution coverage checks whether the learner's algorithm actually specified the generated code. A solution is only considered complete when all unit tests pass and the attribution criteria are met. \method is implemented as a web-based tool to allow easy access for learners. A video shows it in use.\footnote{\url{https://youtu.be/8jTHNn67Tek}}
+
+
+% P3: existing solutions and where  this sits
+Prior systems differ in who authors the solution logic. Prompt Problems~\cite{DBLP:conf/sigcse/00010PLABR24} has students generate code from natural-language prompts, but feedback is limited to test results and the generated code is not related back to the prompt. CodeAid~\cite{DBLP:conf/chi/KazemitabaarYWH24} takes the opposite stance, offering conceptual explanations and pseudocode-style hints while withholding code so that students write the implementation themselves. CoLadder~\cite{DBLP:conf/uist/YenZSXZ24} is closest to our approach: it lets programmers decompose a task into hierarchical prompt blocks, each generating a linked code segment. However, CoLadder links each prompt block to its code only by construction rather than by analysis, so it cannot flag code the model added that the author did not request. In \method, the learner authors the solution logic as in CodeAid, and the model writes the code as in Prompt Problems. \method then analyses the generated code against the pseudocode, so any logic that the model added is reported to the learner as a step missing from their pseudocode(Figure~\ref{fig:steptrace-ui}).
+
+
+
+% P4: contributions
+Our contributions are as follows:
+\begin{itemize}
+  \item We implement \method, a pseudocode-first programming environment that links LLM-generated code to learner-authored pseudocode. This introduces a new interaction technique for LLM-assisted programming.
+  \item We evaluate \method with programmers to investigate how attribution coverage can help them realize gaps in their explanations that the model filled on their behalf.
+\end{itemize}
+
+\section{Related Work}
+
+% ---- Related work plan (decided 2026-10-23; see ../related_work_plan.md) ----
+% Four paragraphs. Nothing below renders yet; prose is drafted one paragraph at a time.
+
+\subsection{Skills That Are Relevant in the AI-Coding Era}
+
+
+% P1. Skills that matter when AI writes the code
+% - Claim: delegating code authoring to a model is acceptable; the learner must still own
+%   the algorithm and understand the code that results.
+% - Denny et al. CACM 2024 (have): learning outcomes shift toward comprehension and problem solving.
+% - Prompt Problems, SIGCSE 2024 (have): shift from writing to reading, comprehending, evaluating generated code.
+% - CS1-LLM, ITiCSE 2024 (have): course teaches with LLMs from day one and still assesses understanding.
+% - Poitras et al. VGCEC 2024 (new): learners use AI to translate subgoals into code; weaker readers rely more.
+% - Xie et al. CSE 2019 (new): tracing, syntax, templates are separable skills; syntax can be removed alone.
+% - Add: block-based programming already delegates syntax away (Weintrop and Wilensky; dual-modality editors).
+% - Wing 2006 / Futschek 2006: only if the definition matches the one already used in the intro.
+% - Dropped: Lister 2004, Lopez 2008, Lister 2009, Fowler 2022 (reading/tracing hierarchy; not relevant).
+
+LLMs now solve CS1-level exercises directly from the problem description~\cite{DBLP:conf/ace/Finnie-AnsleyDB22,DBLP:conf/iticse/Prather00BACKKK23}. Denny et al.\ argue that this capability moves the goal of introductory courses from producing code toward reading and evaluating code and decomposing problems~\cite{DBLP:journals/cacm/DennyPBFHLLRSS24}, and Prompt Problems operationalize that shift by asking students to obtain working code through a natural-language prompt rather than by manually writing it~\cite{DBLP:conf/sigcse/00010PLABR24}. CS1-LLM applies the same stance to a full course: students use an LLM from the first week and assessments focus on decomposition and code reading~\cite{DBLP:conf/iticse/VadapartyZSPAB024}. In that course and in a study by Poitras et al., researchers observed that learners used the model mainly to turn subgoals they had already identified into code~\cite{DBLP:conf/sigcse/PoitrasCS24}. The learner supplied the plan and the model supplied the syntax. This division of labour predates LLMs: block-based environments removed syntax from the learner's task in the same way. Weintrop and Wilensky found that students who learned with blocks scored at least as high on concept tests as peers who learned with text~\cite{DBLP:journals/toce/WeintropW17}. Bau et al.\ explain why blocks have this effect: learners pick constructs from a palette instead of recalling syntax, and blocks only connect in valid ways, so syntax errors cannot occur~\cite{DBLP:journals/cacm/BauGKST17}. An LLM translator removes the same skill that the block palette removed. What remains for the learner is to specify the algorithm and to understand the code that implements it. We therefore delegate code writing to the model, but the learner must still be able to explain the logic the model implements.
+
+% P2. AI-powered learning tools and their drawbacks (decided: three-group split by what the tool does with code)
+% - Group A, withhold code: CodeAid (have), CodeHelp Koli 2023 (new). Student writes every line; keeps syntax
+%   burden; explanations are of student code, not model code.
+% - Group B, generate and check behaviour: Prompt Problems (have), Padurean et al. ICER 2026 (new): prompt in,
+%   tests out; trial-and-error prompt revision; nothing checks understanding of the code between.
+% - Group C, structure the request before generation: Yeh et al. SIGCSE 2025 (new, clarifying questions),
+%   Ponzini et al. MIS4TEL 2025 (new, visual decomposition, bottom-up generation), Kazemitabaar Koli 2023 (new,
+%   evidence: single-prompt users score lower). Shapes input but still returns whole program; step-to-code link implicit.
+% - StepTrace: group C input, plus the per-statement check none of the groups has.
+% - Tools for programmers (CoLadder etc.) go to P3, not here.
+\subsection{Existing Learning Tools}
+
+Learning tools built on LLMs differ in what they do with the code the model could write. The first group withholds it. CodeAid~\cite{DBLP:conf/chi/KazemitabaarYWH24} and CodeHelp~\cite{DBLP:conf/koli/LiffitonSSD23} answer student questions with explanations, hints, and pseudocode-style suggestions, and both refuse to produce code so that the student writes every line. This keeps the student responsible for syntax, the skill that block-based environments already showed to be separable from the rest of programming. It also means their explanations describe code the student wrote, never code a model wrote. Model-generated solutions to introductory problems contain fewer defects than novice solutions~\cite{SantaMolison25,DBLP:conf/ace/Finnie-AnsleyDB22}, and novices learn more efficiently from studying a correct solution than from unguided problem-solving~\cite{SwellerCooper85,Zhi19}. Withholding the model's code therefore discards a worked example the student could learn to reproduce. A second group generates the code and judges it by its behaviour. Prompt Problems~\cite{DBLP:conf/sigcse/00010PLABR24} asks the student to write a natural-language prompt, generate a program from it, and run that program against tests, and P\u{a}durean et al.\ found that students solving such tasks revise the prompt largely by trial and error when tests fail~\cite{DBLP:conf/icer/PadureanRBBDGLMPS26}. The student sees the prompt go in and the test results come out, and nothing in between checks whether they understand the program that was produced. A third group structures the request before generation. Yeh et al.\ have the model ask the student questions about the task before it writes code~\cite{DBLP:conf/sigcse/YehTGYFC25}, and Ponzini et al.\ guide the student through a visual decomposition and generate code for each sub-task~\cite{DBLP:conf/mis4tel/PonziniADG25}. Kazemitabaar et al.\ observed that novices who generated whole solutions from a single prompt tended to score lower on a post-test, while novices who engaged more with the task tended to score higher~\cite{DBLP:conf/koli/KazemitabaarHHEWG23}. Both tools in this third group make the learner engage with the input, but they still hand back the program as a whole. The learner is therefore left to work out which part of the generated code came from which part of their request. Our work keeps the decomposition-centric design of the third group and extends it by visibly linking each output statement to the input statement that requested it.
+
+% P3. Linking natural language to generated code (decided: novice evidence first, then programmer tools, then gap)
+% (a) Novices do not understand generated code
+% - Nguyen et al. CHI 2024 (new): 120 beginners struggle to write and revise prompts even at their skill level.
+% - Zi et al. FSE 2025 (have): understood the NL description but not the generated code; 32.5% per-task success.
+% - Vaithilingam CHI EA 2022 (new): experienced programmers also struggle to understand/edit/debug Copilot output.
+% - Prather ICER 2024 (have): already in intro; not repeated here.
+% - Kazemitabaar Koli 2023: used in P2; its "extra unspecified code" finding goes to P4.
+% (b) Programmer tools that keep request and code connected
+% - CoLadder UIST 2024 (have): prompt-block hierarchy, each block linked to its code segment by construction.
+% - NeuroSync UIST 2025 (have): exposes the model's interpretation as an editable intermediate.
+% - Tang et al. VL/HCC 2025 (new): summary-mediated prompting; authors call for summary-to-code traceability.
+% - TiCoder TSE 2024 (new): clarify intent before generation by accepting/rejecting candidate tests.
+% - Dropped: ContextCite, Sketch Then Generate (optional, not needed), "grill me" prompts (not citable).
+% (c) Gap: all built for and evaluated with experienced programmers; links are authored or implicit;
+%     none analyses the output to report which statements the request accounts for.
+\subsection{Linking Natural Language to Code}
+Generated code helps a learner only if the learner can understand it, and several studies show that novices often cannot. Nguyen et al.\ studied 120 beginning programmers and found that they struggled to write a prompt and to revise it after seeing the generated code, even on problems at their own skill level~\cite{DBLP:conf/chi/NguyenBZGAF24}. Zi et al.\ isolated the reading step: CS1 students who understood a natural-language description of a function often could not predict the behaviour of the LLM-generated implementation~\cite{DBLP:conf/sigsoft/ZiLGAF25}. The difficulty is not confined to novices. Vaithilingam et al.\ found that experienced programmers also struggled to understand, edit, and debug Copilot output~\cite{DBLP:conf/chi/VaithilingamZG22}. Tools for programmers have responded by keeping the natural-language request and the generated code visibly connected. CoLadder~\cite{DBLP:conf/uist/YenZSXZ24} lets a programmer decompose a task into a hierarchy of prompt blocks and links each block to the code segment it produced. NeuroSync~\cite{DBLP:conf/uist/ZhangSXWZQY25} instead exposes the model's interpretation of the request as an editable intermediate, so the programmer corrects the understanding instead of correcting the code. Tang et al.\ reach a similar design from the side of code modification: programmers who drove changes by editing natural-language summaries of the code reported better comprehension and control. The authors recommend that future work pursue reliable traceability between summary and code~\cite{DBLP:conf/vl/TangSHML25}. TiCoder~\cite{DBLP:journals/tse/FakhouryNSCL24} takes the opposite route and resolves ambiguity before generation by asking the programmer to accept or reject candidate tests. These systems share two limits. All were built for and evaluated with experienced programmers. More importantly, each records which request produced which code, but none checks the generated code against the request.
+
+
+\subsection{LLMs Generating Non-Prompted Code}
+% P4. Generated code does more than asked (decided: name the phenomenon, show novices mishandle it,
+%     contrast CoLadder's remedy (control) with ours (detection), land the even/odd example)
+% - Tambon et al. ESE 2025 (have): "non-prompted consideration" bug category.
+% - DevIntent arXiv 2608.07614 (have): measures intent violation. VERIFY: cited at title level only; add a number if the paper gives one.
+% - Kazemitabaar Koli 2023 (have): 166 cases of extra unspecified code; 62% handled correctly, 30% kept incorrect extra, 7% deleted useful extra.
+% - CoLadder (have): names goal/code misalignment as its problem; remedy is control, not detection.
+% - Turpin / Matton: left in Implementation, not repeated here.
+% - Decided: P4 stays a separate paragraph.
+
+NPC is an established failure mode of LLM coding. Tambon et al.\ classified bugs in LLM-generated code and identified NPC as a category of its own~\cite{DBLP:journals/ese/TambonDNKDA25}, and DevIntent measures how often generated code departs from the developer's stated intent~\cite{DBLP:journals/corr/abs-2608-07614}. Novices handle NPC poorly. Kazemitabaar et al.\ examined 166 cases of NPC from Codex and found that learners dealt with it correctly in 62\% of cases, kept incorrect extra code in 30\%, and deleted useful extra code in 7\%~\cite{DBLP:conf/koli/KazemitabaarHHEWG23}. CoLadder names this misalignment between the programmer's goal and the generated code as the problem it addresses~\cite{DBLP:conf/uist/YenZSXZ24}. CoLadder's remedy is increasing control by generating code block by block. However, the code inside each block still comes from the same kind of model that Tambon et al.\ studied, so NPC can appear within a block, and CoLadder does not account for it. Identifying NPC is still left to the programmer, who must understand the code to notice it, which novices often cannot do. \method instead reads NPC as a sign that the learner's algorithm is underspecified and that the learner has to revise their pseudocode further. A novice will struggle to identify NPC on their own because the program runs and the tests pass. \method therefore explicitly reports each instance of NPC, so that the learner can find the underspecified parts of their algorithm and state them explicitly. In the example in Figure~\ref{fig:steptrace-ui}, the learner's steps increment a counter for each even number, but no step gives the counter a start value. The model adds the line \texttt{counter = 0}. The line is correct, and no test fails because of it. \method links statements rather than blocks, so the line is linked to no step and is flagged. An unmatched statement counts as a failed check in the same way as a failed test, and the learner resolves it by adding the missing step to their algorithm.
+
+
+\section{Implementation}
+
+\method will be a web application with a React front end and a Python backend that communicate over HTTP. The front end presents two side-by-side editors with pseudocode on the left and generated Python on the right. There will also be a button to trigger attribution and running the test suite (Figure~\ref{fig:steptrace-ui}). The backend, built with FastAPI, handles the three operations the interface depends on: translation, attribution, and test execution.
+
+\paragraph{Translation.} When the learner pauses typing for a few seconds, the front end sends the current pseudocode to the backend, which prompts an LLM to translate it into Python and returns the result for display. Because we are producing translations as the user produces pseudocode, the user will implicitly build a mapping between pseudocode and code as they work.
+
+
+\paragraph{Attribution.} On \emph{Attribute and test}, the backend asks the model to report, for each unit of generated code, which pseudocode step it implements or that it implements none. We will determine the granularity of these units during development. We begin with LLM self-report because it is simple to implement. Prior work shows that such self-reports are not always faithful~\cite{DBLP:conf/nips/TurpinMPB23,DBLP:conf/iclr/MattonNGK25}, so more rigorous context attribution methods are left as future work. We adopt the simple attribution method purely as a proof of concept.
+
+\paragraph{Testing.} The backend runs each task's test suite on generated code and returns test outcomes together with the attribution results.
+
+\paragraph{Models and hardware.} All inference uses Qwen3.5-0.8B~\cite{qwen3.5} served locally through Ollama~\cite{ollama} to keep translation latency low enough for the real-time loop. Inference runs on a MacBook Pro (M2) that we already have, so no specialized hardware is required. A Compute Canada server is available as a backup. This will introduce higher latency; however, it does offer access to stronger computational resources.
+
+\section{Evaluation Plan}
+
+\paragraph{Attribution accuracy.} We will measure how reliably \method flags NPC. For six short exercises with test suites, we will author a complete pseudocode solution and derive three variants, each with one omission: a dropped branch, a dropped edge-case check, or a dropped initialization (as in Figure~\ref{fig:steptrace-ui}). An omission is detected when the code implementing the dropped step is flagged as unmatched. We report detection rate per omission type and the false-flag rate on complete solutions.
+
+\paragraph{Novice study.} Three to five students with at most one introductory programming course will use \method on two short exercises. We will observe whether they notice flags and whether they revise their pseudocode or accept a solution once its tests pass. The exercises will be followed by a short interview on the usefulness of the flags and trust in the mapping. Success means omissions are detected with few false flags and learners act on flags by revising pseudocode.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

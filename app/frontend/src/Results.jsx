@@ -10,9 +10,12 @@ const CAUSE = {
   dropped: 'Clear, but the translation left it out. Reword the step or translate again.',
 }
 
-export default function Results({ result, stale, onHoverStatement, onHoverStep }) {
+export default function Results({ result, stale, done: doneNow, openDecisions = 0, onHoverStatement, onHoverStep }) {
   if (!result) return null
-  const { tests, tests_passed, tests_total, attribution: a, done } = result
+  const { tests, tests_passed, tests_total, attribution: a } = result
+  // `doneNow` includes the decisions the learner has explained since the check; `result.done` does not.
+  const done = doneNow ?? result.done
+  const onlyDecisionsLeft = !done && result.base_done && openDecisions > 0
   const allPass = tests_passed === tests_total
   const failing = tests.filter((t) => !t.passed)
   const orphanStmts = a.statements.filter((s) => a.orphans.includes(s.id))
@@ -41,7 +44,9 @@ export default function Results({ result, stale, onHoverStatement, onHoverStep }
           ? <div className="status-pill stale">Pseudocode changed. Run Attribute and test again.</div>
           : done
             ? <div className="status-pill done">✓ Done: tests pass and every statement and detail is yours</div>
-            : <div className="status-pill"><span className="bang">!</span>Needs revision</div>}
+            : onlyDecisionsLeft
+              ? <div className="status-pill"><span className="bang">!</span>Explain {openDecisions} model decision{openDecisions > 1 ? 's' : ''} below</div>
+              : <div className="status-pill"><span className="bang">!</span>Needs revision</div>}
       </div>
 
       {failing.length > 0 && (

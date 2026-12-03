@@ -80,5 +80,21 @@
     "branch": "if the number is bigger than largest",
     "edge_case": "if the list is empty, return None",
     "initialization": "set largest to the first number"
-  }
+  },
+  "key_decisions": [
+    {
+      "id": "empty_list",
+      "decision": "An empty list returns None",
+      "must_state": "what is returned when the list is empty: None (nothing)",
+      "question": "Why does the algorithm handle the empty list before anything else?",
+      "why": "The algorithm starts from the first number. An empty list has no first number, so reading it fails. The task says to return None in that case, so the check must come first."
+    },
+    {
+      "id": "start_with_first",
+      "decision": "The largest value starts as the first number in the list",
+      "must_state": "the start value of the largest-so-far: the first number of the list. A step that starts a 'largest' value without saying what it starts as is vague.",
+      "question": "Why does the largest value start as the first number, and not as 0?",
+      "why": "The start value must be a real candidate from the list. If every number is negative, a start value of 0 is bigger than all of them, so the answer would be 0, which is not in the list."
+    }
+  ]
 }

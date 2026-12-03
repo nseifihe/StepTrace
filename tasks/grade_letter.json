@@ -74,5 +74,21 @@
     "branch": "if the score is 60 or more, return 'D'",
     "edge_case": "otherwise return 'F'",
     "initialization": null
-  }
+  },
+  "key_decisions": [
+    {
+      "id": "high_to_low",
+      "decision": "The thresholds are tested from the highest to the lowest",
+      "must_state": "the tests in order from the highest threshold (90) down to the lowest (60). A step that only says to pick or return the right letter is vague.",
+      "question": "Why are the thresholds tested from the highest to the lowest?",
+      "why": "A score of 95 is also 'at least 60'. If the lower threshold is tested first, 95 gets a 'D'. Testing from the top means that the first test that passes gives the right grade."
+    },
+    {
+      "id": "f_default",
+      "decision": "Every score below 60 returns 'F'",
+      "must_state": "what is returned when no threshold is met (a score below 60): 'F'",
+      "question": "Why does the algorithm need a final case that returns 'F'?",
+      "why": "A score below 60 passes none of the tests. Without a final case the function returns nothing for those scores."
+    }
+  ]
 }

@@ -4,7 +4,8 @@ openai:    any OpenAI-compatible chat-completions endpoint. Default is OpenAI's 
            STEPTRACE_API_KEY (or the endpoint's own variable: OPENAI_API_KEY, ZAI_API_KEY, ...), STEPTRACE_MODEL (default gpt-6-luna),
            STEPTRACE_BASE_URL (default https://api.openai.com/v1),
            STEPTRACE_EXTRA_BODY: JSON merged into every request. When unset, a per-endpoint default
-           turns thinking off at temperature 0 (Z.AI, DashScope) or sets low reasoning effort (api.openai.com), and
+           turns thinking off at temperature 0 (Z.AI, DashScope) or sets low reasoning effort and a fixed seed
+           (api.openai.com; STEPTRACE_SEED, default 7), and
            complete(..., think=True) turns it on instead; the parts pass of attribution needs that.
 ollama:    STEPTRACE_MODEL (default qwen3.5:4b), OLLAMA_URL (default http://localhost:11434)
 anthropic: ANTHROPIC_API_KEY, STEPTRACE_MODEL (default claude-haiku-5-5)
@@ -49,19 +50,22 @@ LOG_PATH = os.environ.get("STEPTRACE_LOG", str(_APP_DIR / "logs" / "model_calls.
 
 
 EXTRA_BODY = json.loads(os.environ["STEPTRACE_EXTRA_BODY"]) if os.environ.get("STEPTRACE_EXTRA_BODY") else None
+# gpt-6-luna accepts only its default temperature (1), so a fixed seed is the one lever for repeatable output on
+# api.openai.com. OpenAI treats the seed as best effort: the same request usually, not always, gives the same text.
+SEED = int(os.environ.get("STEPTRACE_SEED", "7"))
 
 
 def _extra_body(think: bool) -> dict:
     """Per-endpoint switches. Thinking off keeps translation fast; the parts pass turns it on for judgement."""
     if EXTRA_BODY is not None:
         return EXTRA_BODY
-    # temperature 0 makes the attribution verdicts repeatable; OpenAI's reasoning models reject it.
+    # temperature 0 makes the attribution verdicts repeatable; OpenAI's reasoning models reject it and get a seed instead.
     if "z.ai" in BASE_URL:
         return {"thinking": {"type": "enabled" if think else "disabled"}, "temperature": 0}
     if "aliyuncs.com" in BASE_URL:
         return {"enable_thinking": think, "temperature": 0}
     if "api.openai.com" in BASE_URL:
-        return {"reasoning_effort": "medium" if think else "low"}
+        return {"reasoning_effort": "medium" if think else "low", "seed": SEED}
     return {}
 
 

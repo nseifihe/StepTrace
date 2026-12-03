@@ -109,5 +109,21 @@
     "branch": "otherwise, add 1 to odd_count",
     "edge_case": null,
     "initialization": "set odd_count to 0"
-  }
+  },
+  "key_decisions": [
+    {
+      "id": "start_at_zero",
+      "decision": "Both counters start at 0",
+      "must_state": "the start value 0 for the counters. A step that starts or initializes the counters without the value is vague.",
+      "question": "Why must both counters start at 0?",
+      "why": "Before the loop looks at anything, nothing has been counted yet, so the count is 0. A different start value makes every result wrong by that amount, and with no start value the first 'add 1' has nothing to add to."
+    },
+    {
+      "id": "odd_case",
+      "decision": "A number that is not even adds 1 to the odd count",
+      "must_state": "what happens to a number that is not even: the odd count goes up by 1. A step that names both counters but does not say which case changes which counter is vague.",
+      "question": "Why does the algorithm need a separate case for numbers that are not even?",
+      "why": "The task asks for both counts. Each number is either even or odd, so a number that fails the even test must be counted as odd. Without that case the odd count stays at 0."
+    }
+  ]
 }

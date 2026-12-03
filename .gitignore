@@ -27,3 +27,6 @@ latex/acmart/*.log
 
 # model call log
 app/logs/
+
+# participant study data (kept local)
+study/

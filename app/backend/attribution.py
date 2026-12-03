@@ -11,7 +11,8 @@ When such chunks exist, one more small call sorts them by cause (redundant, vagu
 dropped by the translator), because each cause calls for different feedback.
 
 Lines, not AST nodes, are the units, so `else:`, `elif`, and `pass` are visible to the model. The AST is
-used only to validate syntax (in main.py). The def line is scaffolding and attributes to the task.
+used only to validate syntax (in main.py). The def line is scaffolding and attributes to the task, unless a step
+defines the function itself ("define a function that takes a list"); then the def line is that step's code.
 """
 import re
 
@@ -23,6 +24,8 @@ You receive the task, the learner's pseudocode steps, each split into chunks (on
 and the generated Python with line numbers.
 For every Python line except the def line, list the ids of the chunks that ask for it. A line may implement several chunks,
 and a chunk may be implemented by several lines.
+A step that only defines or names the function (its name and parameters) is implemented by the def line: do not list its chunks
+for other lines, unless a chunk of it asks for an operation of its own, such as a return.
 List a chunk only if it, read literally, asks for the line. If no chunk asks for the line, the model added it on its own:
 give an empty list, even if the task needs it.
 For an attributed line, also list any operation inside it that no chunk asks for, such as a case conversion, removing spaces,
@@ -91,6 +94,40 @@ def _is_operation(text: str) -> bool:
 
 def _indent(raw: str) -> int:
     return len(raw) - len(raw.lstrip())
+
+
+_SIGNATURE_STEP = re.compile(
+    r"\b(define|def|declare|create|write|make|start|begin|implement)\b[^.;]*\b(function|method|procedure)\b"
+    r"|\b(function|method|procedure)\b[^.;]*\b(called|named|takes|taking|with)\b"
+    r"|^\s*(def\s+)?[A-Za-z_]\w*\s*\([^)]*\)\s*:?\s*$",
+    re.I,
+)
+
+
+def is_signature_step(text: str, task: dict) -> bool:
+    """True for a step that defines or names the function: "define a function count_even_odd that takes a list",
+    "def solve(numbers):". The def line implements such a step, so it must not count as a step with no code."""
+    t = text.strip()
+    if _SIGNATURE_STEP.search(t):
+        return True
+    name = task.get("function_name", "")
+    return bool(name) and re.search(rf"\b{re.escape(name)}\b", t) is not None and \
+        re.search(r"\b(def|define|function|method|takes|input|parameter|argument)\b", t, re.I) is not None
+
+
+def _link_signature(units, sig_steps, chunk_list, by_id):
+    """Link the def line to the chunks of the steps that define the function. A chunk of such a step that another
+    line already claims (for example "returns the pair") stays with that line."""
+    head = next((u for u in units if u["kind"] == "FunctionDef"), None)
+    if head is None or not sig_steps:
+        return
+    claimed = {cid for u in units if u is not head for cid in u["chunks"]}
+    own = [c["id"] for c in chunk_list if c["step"] in sig_steps]
+    free = [cid for cid in own if cid not in claimed]
+    if not own:
+        return
+    _set_links(head, free or own, by_id)
+    head["reason"] = "The step defines the function; the def line is its code."
 
 
 def _inherit_lone_pass(units):
@@ -169,13 +206,15 @@ def attribute(task: dict, pseudocode: str, code: str) -> dict:
         if u["kind"] == "FunctionDef":
             u["step"], u["reason"] = "task", "Function signature comes from the task."
     pending = [u for u in units if u["step"] != "task"]
+    sig_steps = [n for n, text in steps if is_signature_step(text, task)]
 
     if pending and chunk_list:
         if llm.PROVIDER == "mock":
             # Offline stand-in: attribute lines to chunks in order, leaving the tail unmatched.
+            body_chunks = [c for c in chunk_list if c["step"] not in sig_steps]
             for i, u in enumerate(pending):
-                if i < len(chunk_list):
-                    _set_links(u, [chunk_list[i]["id"]], by_id)
+                if i < len(body_chunks):
+                    _set_links(u, [body_chunks[i]["id"]], by_id)
                 u["reason"] = "mock attribution"
         else:
             # Chunks are listed under their step, so a short chunk such as "increment" keeps its context.
@@ -219,6 +258,7 @@ def attribute(task: dict, pseudocode: str, code: str) -> dict:
                     u["reason"] = "No attribution returned by the model."
             _inherit_else(units, by_id)
             _inherit_lone_pass(units)
+    _link_signature(units, sig_steps, chunk_list, by_id)
 
     for u in units:
         u.pop("raw")

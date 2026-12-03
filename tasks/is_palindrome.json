@@ -68,5 +68,28 @@
     "branch": "otherwise return False",
     "edge_case": "convert the text to lowercase",
     "initialization": "remove all spaces from the text"
-  }
+  },
+  "key_decisions": [
+    {
+      "id": "ignore_spaces",
+      "decision": "Spaces are removed before the comparison",
+      "must_state": "that spaces are removed or ignored",
+      "question": "Why are the spaces removed before the text is compared with its reverse?",
+      "why": "The task ignores spaces. In the reversed text the spaces land at different positions, so a phrase such as 'never odd or even' does not match its reverse unless the spaces are removed."
+    },
+    {
+      "id": "ignore_case",
+      "decision": "The text is made lowercase before the comparison",
+      "must_state": "that case is ignored, for example by converting the text to lowercase",
+      "question": "Why is the text converted to lowercase before the comparison?",
+      "why": "The task ignores case. 'R' and 'r' are different characters, so 'Racecar' does not equal its reverse 'racecaR' unless both are in the same case."
+    },
+    {
+      "id": "false_otherwise",
+      "decision": "The function returns False when the texts differ",
+      "must_state": "what is returned when the reversed text does not match the text: False",
+      "question": "Why must the algorithm say what to return when the texts do not match?",
+      "why": "The function must give an answer in both cases. Without that step it returns nothing (None) for a text that is not a palindrome, and the task asks for False."
+    }
+  ]
 }

@@ -83,5 +83,21 @@
     "branch": "if the number is greater than 0",
     "edge_case": null,
     "initialization": "set total to 0"
-  }
+  },
+  "key_decisions": [
+    {
+      "id": "start_at_zero",
+      "decision": "The total starts at 0",
+      "must_state": "the start value 0 for the total. A step that starts or initializes the total without the value is vague.",
+      "question": "Why must the total start at 0?",
+      "why": "Before any number is added, the sum of nothing is 0. A different start value shifts every answer by that amount, and the task says to return 0 when there are no positive numbers."
+    },
+    {
+      "id": "only_positive",
+      "decision": "Only numbers greater than 0 are added to the total",
+      "must_state": "the condition that a number must be greater than 0 (positive) before it is added",
+      "question": "Why does the algorithm test each number before it adds it?",
+      "why": "The task asks for the sum of the numbers greater than zero only. Adding every number would also add the negative ones and make the total too small."
+    }
+  ]
 }

@@ -98,5 +98,28 @@
     "branch": "if the number is divisible by 3 and by 5",
     "edge_case": "otherwise add the number as a string to result",
     "initialization": "create an empty list called result"
-  }
+  },
+  "key_decisions": [
+    {
+      "id": "both_first",
+      "decision": "The test for multiples of both 3 and 5 comes before the tests for 3 alone and 5 alone",
+      "must_state": "a case for numbers divisible by both 3 and 5 (or by 15), placed before the cases for 3 alone and 5 alone",
+      "question": "Why must the test for 'divisible by both 3 and 5' come first?",
+      "why": "A number such as 15 is also divisible by 3. If the test for 3 comes first, 15 becomes 'Fizz' and the 'FizzBuzz' case is never reached."
+    },
+    {
+      "id": "number_as_string",
+      "decision": "A number that is not a multiple of 3 or 5 is added as a string",
+      "must_state": "the case for numbers divisible by neither 3 nor 5: the number itself is added, as a string (text)",
+      "question": "Why is the number changed to a string before it is added to the list?",
+      "why": "The task asks for a list of strings. 'Fizz' and 'Buzz' are strings, so a plain number would not equal the expected item such as '1'."
+    },
+    {
+      "id": "empty_list_start",
+      "decision": "The result starts as an empty list",
+      "must_state": "that the result list starts empty. A step that mentions a result list without saying that it starts empty is vague.",
+      "question": "Why must the result be an empty list before the loop starts?",
+      "why": "Each pass of the loop adds one item to the list, so the list must exist before the loop, and it must hold nothing so that only the items for 1 to n are in it."
+    }
+  ]
 }

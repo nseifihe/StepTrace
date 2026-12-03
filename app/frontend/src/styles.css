@@ -6,6 +6,8 @@
   --green: #15803d; --green-soft: #dcfce7; --green-line: #bbf0cb;
   --red: #b91c1c; --red-soft: #fee2e2; --red-line: #fca5a5;
   --amber: #f59e0b; --amber-ink: #b45309; --amber-soft: #fdf1dc; --amber-line: #f0c68a;
+  /* Purple marks "Model decided" only, so it cannot be mistaken for amber "Model added". */
+  --purple: #9333ea; --purple-ink: #6b21a8; --purple-soft: #f3e8ff; --purple-line: #d8b4fe; --purple-mid: #e9d5ff;
   --kw: #1d4ed8; --num: #15803d;
   --sans: "Inter", -apple-system, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -33,6 +35,9 @@ select { font: inherit; }
 .task-sig { font-family: var(--mono); font-size: 13px; color: var(--ink-2); background: var(--gutter); border: 1px solid var(--line-2); border-radius: 6px; padding: 3px 8px; }
 .btn-primary { background: var(--blue); color: #fff; font-size: 15px; font-weight: 500; padding: 9px 18px; border-radius: 8px; border: 0; box-shadow: 0 1px 2px rgba(37,99,235,.25); }
 .btn-primary:disabled { opacity: .5; cursor: default; }
+/* Greyed out until the task is done; then green, as the prompt to move on. */
+.btn-next { background: #16a34a; color: #fff; font-size: 15px; font-weight: 500; padding: 9px 18px; border-radius: 8px; border: 0; box-shadow: 0 1px 2px rgba(21,128,61,.25); }
+.btn-next:disabled { background: var(--gutter); color: #9aa3af; box-shadow: none; border: 1px solid var(--line); padding: 8px 17px; cursor: default; }
 .btn-ghost { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13px; color: var(--ink-2); }
 
 .examples { display: flex; gap: 10px; padding: 8px 22px 0 22px; flex-wrap: wrap; }
@@ -90,6 +95,11 @@ select { font: inherit; }
 .py .amber-block::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--amber); z-index: 2; }
 .py .amber-block.hover { background: #fbe4b8; }
 .tag-model { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-family: var(--sans); font-size: 11px; color: var(--amber-ink); background: #fde7c3; border: 1px solid var(--amber-line); border-radius: 6px; padding: 2px 7px; z-index: 3; }
+.tag-model.decided { color: var(--purple-ink); background: var(--purple-mid); border-color: var(--purple-line); }
+/* A linked line whose content the model decided (key decision with a vague step). Placed after .linked so purple wins. */
+.py .row.decided { background: var(--purple-soft); box-shadow: inset 4px 0 0 var(--purple); }
+.py .row.decided.hover, .py .row.decided.focus { background: var(--purple-mid); }
+.py .amber-block .row.focus { background: #fbe4b8; }
 .py .code mark.detail { background: #fde7c3; color: inherit; border-bottom: 2px solid var(--amber); border-radius: 3px; padding: 0 1px; }
 .py.stale .row, .py.stale .amber-block { opacity: .55; }
 .py .placeholder { color: #9aa3af; padding: 10px 0 0 64px; font-family: var(--sans); }
@@ -99,7 +109,31 @@ select { font: inherit; }
 .tooltip .t1 { font-weight: 700; color: var(--blue-ink); font-size: 13px; margin-bottom: 3px; }
 .tooltip .t2 { font-family: var(--mono); font-size: 12.5px; color: #1e3a8a; white-space: pre-wrap; }
 .tooltip.amber .t1 { color: var(--amber-ink); }
-.tooltip.amber .t2 { color: var(--ink-2); font-family: var(--sans); }
+.tooltip.amber .t2, .tooltip.purple .t2 { color: var(--ink-2); font-family: var(--sans); }
+.tooltip.purple .t1 { color: var(--purple-ink); }
+
+/* ---- checklist: the conditions that unlock "Next task" ---- */
+.todo { margin: 12px 22px 0 22px; display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; font-size: 13px; }
+.todo-head { font-weight: 600; font-size: 13.5px; color: var(--ink-2); margin-right: 2px; }
+.todo-item { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px 3px 5px; background: var(--gutter); color: var(--ink-3); }
+.todo-item .dot { width: 17px; height: 17px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; background: #fff; border: 1.5px solid #c5cad3; }
+.todo-item.ok { color: var(--green); background: var(--green-soft); border-color: var(--green-line); }
+.todo-item.ok .dot { background: #16a34a; border-color: #16a34a; }
+.todo-item.open { color: var(--amber-ink); background: var(--amber-soft); border-color: var(--amber-line); font-weight: 600; }
+.todo-item.open .dot { background: #d97706; border-color: #d97706; }
+.todo-note { color: var(--ink-3); font-size: 12.5px; }
+.legend-item b.must { color: var(--ink); font-weight: 700; }
+.legend-item b.free { color: var(--ink-3); font-weight: 600; }
+
+/* ---- legend: what each mark means, shown with the mark's own colours ---- */
+.legend { margin: 12px 22px 0 22px; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 16px 10px 16px; background: #fff; }
+.legend summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: var(--ink-2); }
+.legend-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 7px 28px; margin-top: 8px; }
+.legend-item { display: flex; gap: 10px; align-items: baseline; font-size: 13px; color: var(--ink-2); }
+.legend-tag { flex: none; width: 128px; text-align: center; font-size: 11px; border: 1px solid; border-radius: 6px; padding: 2px 7px; }
+.legend-tag.linked { color: var(--blue-ink); background: var(--blue-soft); border-color: #bfdbfe; }
+.legend-tag.added { color: var(--amber-ink); background: #fde7c3; border-color: var(--amber-line); }
+.legend-tag.decided { color: var(--purple-ink); background: var(--purple-mid); border-color: var(--purple-line); }
 
 /* ---- results ---- */
 .results { margin: 16px 22px 0 22px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px 14px 16px; }
@@ -131,6 +165,48 @@ select { font: inherit; }
 .notice code { font-family: var(--mono); font-size: 12px; background: rgba(255,255,255,.6); padding: 1px 5px; border-radius: 4px; }
 .notice li.hoverable { cursor: default; }
 .notice li.hoverable:hover { color: var(--ink); }
+
+/* ---- decisions the model made, each with a short "explain why" exchange ---- */
+.decisions { margin: 16px 22px 0 22px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px 14px 16px; }
+.decisions-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.decisions-head .count { font-size: 12px; font-weight: 600; color: var(--amber-ink); background: var(--amber-soft); border: 1px solid var(--amber-line); border-radius: 6px; padding: 2px 8px; }
+.decisions-head .count.ok { color: var(--green); background: var(--green-soft); border-color: var(--green-line); }
+.decisions-head .d { color: var(--ink-2); font-size: 13.5px; }
+.decision { margin-top: 12px; background: var(--amber-soft); border: 1px solid var(--amber-line); border-radius: 8px; padding: 12px 14px; }
+/* A card has the colour of its flag in the code: purple for "Model decided" (vague step), amber for "Model added"
+   (no step). These rules sit before the closed states so that green and grey win once a card is closed. */
+.decision.vague { background: var(--purple-soft); border-color: var(--purple-line); }
+.decision.vague .decision-top .bang { background: var(--purple); }
+.decision.vague .decision-text .h { color: var(--purple-ink); }
+.decision.vague .decision-tag { color: var(--purple-ink); background: var(--purple-mid); border-color: var(--purple-line); }
+.decision.explained { background: var(--green-soft); border-color: var(--green-line); }
+/* Closed because the tutor gave the reason after the last failed answer: neutral, not a success. */
+.decision.revealed { background: var(--gutter); border-color: var(--line); }
+.decision-top { display: flex; gap: 12px; align-items: flex-start; }
+.decision-top .bang, .decision-top .check { width: 24px; height: 24px; font-size: 14px; margin-top: 1px; flex: none; }
+.decision.revealed .decision-top .bang { background: var(--ink-3); font-family: Georgia, serif; }
+.decision-text { flex: 1; min-width: 0; }
+.decision-text .h { font-weight: 700; color: var(--amber-ink); font-size: 14px; }
+.decision.explained .decision-text .h { color: var(--green); }
+.decision.revealed .decision-text .h { color: var(--ink-2); }
+.decision-text .d { color: var(--ink-2); font-size: 13.5px; margin-top: 2px; }
+.decision-tag { flex: none; font-size: 11px; color: var(--amber-ink); background: #fde7c3; border: 1px solid var(--amber-line); border-radius: 6px; padding: 2px 7px; }
+.decision.explained .decision-tag { color: var(--green); background: #fff; border-color: var(--green-line); }
+.decision.revealed .decision-tag { color: var(--ink-2); background: #fff; border-color: var(--line); }
+.chat { margin: 10px 0 0 36px; display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow: auto; }
+.msg { max-width: 80%; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; font-size: 13.5px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg .who { display: block; font-size: 11px; font-weight: 700; color: var(--ink-3); margin-bottom: 1px; }
+.msg.learner { align-self: flex-end; background: var(--blue-soft); border-color: #bfdbfe; }
+.msg.tutor.accepted { border-color: var(--green-line); }
+.msg.tutor.accepted .who { color: var(--green); }
+.msg.pending { color: var(--ink-3); font-style: italic; }
+.chat-input { margin: 8px 0 0 36px; display: flex; gap: 8px; align-items: flex-end; }
+.chat-input textarea { flex: 1; resize: vertical; min-height: 44px; font: inherit; font-size: 13.5px; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; outline: 0; background: #fff; }
+.chat-input textarea:focus { border-color: var(--blue); }
+.chat-input .btn-primary { font-size: 14px; padding: 8px 16px; }
+.chat-error { margin: 8px 0 0 36px; color: var(--red); font-size: 13px; }
+.chat-note { margin: 6px 0 0 36px; color: var(--ink-3); font-size: 12.5px; }
+.msg.tutor.revealed { border-color: var(--ink-3); }
 
 .footer { display: flex; align-items: center; gap: 10px; padding: 14px 22px 18px 22px; color: var(--ink-3); font-size: 13px; }
 .info { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #9aa3af; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; color: #9aa3af; font-family: Georgia, serif; }
